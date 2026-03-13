@@ -1,5 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
+import { 
+  ShoppingBag, Trash2, ArrowLeft, CreditCard, ShieldCheck, 
+  CheckCircle, Truck, Package, Clock, MapPin 
+} from "lucide-react";
 import "./Cart.css";
 
 function Cart() {
@@ -20,7 +24,6 @@ function Cart() {
     } else setLoading(false);
   }, []);
 
-  // ✅ Helper function to get seller photo URL
   const getSellerPhotoUrl = (seller) => {
     if (!seller || !seller.photo || seller.photo.trim() === "") {
       return "/default-avatar.png";
@@ -28,19 +31,17 @@ function Cart() {
     return `${API_BASE}/uploads/profiles/${seller.photo}`;
   };
 
-  // ✅ Helper function to get item image URL
   const getItemImageUrl = (photos) => {
     if (photos && photos.length > 0) {
       return `${API_BASE}/uploads/${photos[0]}`;
     }
-    return "https://via.placeholder.com/200x200?text=No+Image";
+    return "/placeholder-item.png";
   };
 
   const fetchCart = async (userId) => {
     try {
       const res = await fetch(`${API_BASE}/api/cart/${userId}`);
       const data = await res.json();
-      console.log("Cart data:", data); // Debug log
       setCartItems(data.items || []);
     } catch (err) {
       console.error("Error fetching cart:", err);
@@ -58,7 +59,6 @@ function Cart() {
       });
       if (res.ok) {
         setCartItems((prev) => prev.filter((item) => item.itemId !== itemId));
-        alert("✅ Item removed and availability restored");
       } else {
         const data = await res.json();
         alert(data.error || "Failed to remove item");
@@ -69,15 +69,14 @@ function Cart() {
   };
 
   const handleBuyNow = () => {
-    if (cartItems.length === 0) return alert("Cart is empty");
+    if (cartItems.length === 0) return;
     setShowPaymentModal(true);
   };
 
   const handlePaymentConfirm = () => {
-    if (!selectedPaymentMethod) return alert("Select a payment method");
+    if (!selectedPaymentMethod) return;
 
     if (selectedPaymentMethod === "cash_on_delivery") {
-      // COD flow
       fetch(`${API_BASE}/api/cart/checkout`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -91,32 +90,28 @@ function Cart() {
         })
         .catch(err => alert(err.error || "Payment failed"));
     } else if (selectedPaymentMethod === "online_payment") {
-      // Navigate to PaymentPage with state
       const totalAmount = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
       navigate("/payment", { state: { amount: totalAmount, cartItems, user: currentUser } });
     }
   };
 
   if (loading) return (
-    <div className="mycart-container">
-      <p className="loading-text">Loading your cart...</p>
+    <div className="mycart-container" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+      <div className="loading-spinner-large"></div>
     </div>
   );
-  if (!currentUser) return (
-    <div className="mycart-container">
-      <p className="empty-text">Please login to view your cart.</p>
-    </div>
-  );
+
   if (cartItems.length === 0) return (
     <div className="mycart-container">
-      <h2>🛒 My Cart</h2>
-      <div className="empty-cart-state">
-        <div className="empty-cart-icon">🛒</div>
-        <p className="empty-cart-message">Your cart is empty</p>
-        <p className="empty-cart-subtitle">Add items to get started!</p>
-        <button className="browse-items-btn" onClick={() => navigate("/home")}>
-          Browse Items
-        </button>
+      <div className="premium-empty-state">
+        <div className="empty-icon-box">
+          <ShoppingBag size={50} />
+        </div>
+        <h2>Your Cart is Empty</h2>
+        <p>Looks like you haven't added anything to your cart yet. Explore our campus marketplace to find what you need!</p>
+        <Link to="/home" className="browse-btn-premium">
+          Explore Marketplace
+        </Link>
       </div>
     </div>
   );
@@ -125,128 +120,133 @@ function Cart() {
 
   return (
     <div className="mycart-container">
-      <h2>🛒 My Cart</h2>
-      
-      <ul className="cart-list">
-        {cartItems.map((item) => (
-          <li key={item.itemId}>
-            {/* ✅ Item Image Section */}
-            <div className="cart-item-image">
-              <img
-                src={getItemImageUrl(item.photos)}
-                alt={item.name}
-                onError={(e) => {
-                  e.target.src = "https://via.placeholder.com/200x200?text=No+Image";
-                }}
-              />
-            </div>
+      {/* Premium Header */}
+      <header className="cart-header">
+        <div className="cart-header-title">
+          <Link to="/home" className="back-to-home">
+            <ArrowLeft size={20} /> Back
+          </Link>
+          <h1>My Cart</h1>
+        </div>
+        <div className="cart-status-pill">
+          <CheckCircle size={16} /> Secure Checkout
+        </div>
+      </header>
 
-            {/* ✅ Item Details Section */}
-            <div className="cart-item-details">
-              <div className="cart-item-header">
-                <h3>{item.name}</h3>
-                <div className="price-badge">₹{item.price}</div>
+      <div className="cart-layout">
+        {/* Main Cart Items Section */}
+        <div className="cart-items-section">
+          {cartItems.map((item, index) => (
+            <div className="cart-item-card" key={item.itemId} style={{ animationDelay: `${index * 0.1}s` }}>
+              <div className="cart-img-box">
+                <img src={getItemImageUrl(item.photos)} alt={item.name} onError={(e) => (e.target.src = "/placeholder-item.png")} />
               </div>
+              <div className="cart-info-box">
+                <div className="item-top-row">
+                  <div>
+                    <h3>{item.name}</h3>
+                    <div className="seller-tag">
+                      <img src={getSellerPhotoUrl(item.seller)} alt="Seller" />
+                      <span>{item.seller?.name || "Anonymous Seller"}</span>
+                    </div>
+                  </div>
+                  <div className="item-price">₹{item.price * item.quantity}</div>
+                </div>
 
-              {/* ✅ Seller Info with Photo */}
-              <div className="seller-info-section" style={{ 
-                display: 'flex', 
-                alignItems: 'center', 
-                gap: '10px', 
-                marginBottom: '16px',
-                padding: '10px',
-                background: 'var(--bg-light)',
-                borderRadius: '8px'
-              }}>
-                <img
-                  src={getSellerPhotoUrl(item.seller)}
-                  alt={item.seller?.name || 'Seller'}
-                  style={{
-                    width: '42px',
-                    height: '42px',
-                    borderRadius: '50%',
-                    objectFit: 'cover',
-                    border: '2px solid var(--primary)'
-                  }}
-                  onError={(e) => (e.target.src = "/default-avatar.png")}
-                />
-                <div>
-                  <strong style={{ fontSize: '0.95em', color: 'var(--text-dark)' }}>
-                    {item.seller?.name || "Unknown Seller"}
-                  </strong>
-                  <p style={{ fontSize: '0.8em', color: 'var(--text-light)', margin: '2px 0 0 0' }}>
-                    {item.seller?.department ? `${item.seller.department} • Year ${item.seller.year}` : 'Seller'}
-                  </p>
+                <div className="item-meta-grid">
+                  <div className="meta-pill">
+                    <label><Clock size={12} /> Usage</label>
+                    <span>{item.yearsUsed} {item.yearsUsed === 1 ? 'Year' : 'Years'}</span>
+                  </div>
+                  <div className="meta-pill">
+                    <label><Package size={12} /> Qty</label>
+                    <span>{item.quantity}</span>
+                  </div>
+                  <div className="meta-pill">
+                    <label><MapPin size={12} /> Mode</label>
+                    <span>{item.deliveryOption === "buyer_pickup" ? "Pickup" : "Delivery"}</span>
+                  </div>
                 </div>
-              </div>
 
-              <div className="cart-item-info">
-                <div className="info-item">
-                  <span className="info-label">Years Used:</span>
-                  <span className="info-value">{item.yearsUsed}</span>
+                <div className="item-bottom-actions">
+                  <button className="remove-item-btn" onClick={() => removeFromCart(item.itemId)}>
+                    <Trash2 size={16} /> Remove Item
+                  </button>
                 </div>
-                <div className="info-item">
-                  <span className="info-label">Quantity:</span>
-                  <span className="info-value">{item.quantity}</span>
-                </div>
-                <div className="info-item">
-                  <span className="info-label">Delivery:</span>
-                  <span className="info-value">
-                    {item.deliveryOption === "buyer_pickup" ? "🏃 Buyer Pickup" : "🚚 Seller Delivery"}
-                  </span>
-                </div>
-                <div className="info-item">
-                  <span className="info-label">Subtotal:</span>
-                  <span className="info-value" style={{ fontWeight: 'bold', color: 'var(--primary)' }}>
-                    ₹{item.price * item.quantity}
-                  </span>
-                </div>
-              </div>
-
-              <div className="item-actions">
-                <button className="remove-btn" onClick={() => removeFromCart(item.itemId)}>
-                  ❌ Remove from Cart
-                </button>
               </div>
             </div>
-          </li>
-        ))}
-      </ul>
+          ))}
+        </div>
 
-      <div className="checkout-section">
-        <h3>Total: ₹{totalAmount}</h3>
-        <p className="item-count">{cartItems.length} {cartItems.length === 1 ? 'item' : 'items'} in cart</p>
-        <button className="pay-btn" onClick={handleBuyNow}>💳 Proceed to Pay</button>
+        {/* Sidebar Order Summary */}
+        <aside className="order-summary-sidebar">
+          <div className="order-summary-card">
+            <h2 className="summary-title">Order Summary</h2>
+            
+            <div className="summary-details">
+              <div className="summary-row">
+                <span>Subtotal ({cartItems.length} {cartItems.length === 1 ? 'item' : 'items'})</span>
+                <span>₹{totalAmount}</span>
+              </div>
+              <div className="summary-row">
+                <span>Service Fee</span>
+                <span style={{ color: '#10b981' }}>FREE</span>
+              </div>
+              <div className="summary-row total">
+                <span>Total Amount</span>
+                <span>₹{totalAmount}</span>
+              </div>
+            </div>
+
+            <button className="checkout-btn" onClick={handleBuyNow}>
+              <CreditCard size={20} /> Proceed to Checkout
+            </button>
+
+            <div className="trust-badges">
+              <div className="trust-item">
+                <ShieldCheck size={18} color="#10b981" />
+                <span>Secure SSL Encryption</span>
+              </div>
+              <div className="trust-item">
+                <Truck size={18} color="#6366f1" />
+                <span>Verified Campus Delivery</span>
+              </div>
+            </div>
+          </div>
+        </aside>
       </div>
 
       {/* Payment Modal */}
       {showPaymentModal && (
-        <div className="modal-overlay" onClick={() => setShowPaymentModal(false)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <h2>Select Payment Method</h2>
-            <div className="payment-options">
-              <label>
-                <input
-                  type="radio"
-                  name="payment"
-                  value="cash_on_delivery"
-                  onChange={(e) => setSelectedPaymentMethod(e.target.value)}
-                />
-                <span>💵 Cash on Delivery</span>
-              </label>
-              <label>
-                <input
-                  type="radio"
-                  name="payment"
-                  value="online_payment"
-                  onChange={(e) => setSelectedPaymentMethod(e.target.value)}
-                />
-                <span>💳 Online Payment</span>
-              </label>
+        <div className="modal-overlay premium-modal-overlay" onClick={() => setShowPaymentModal(false)}>
+          <div className="modal-content premium-modal" onClick={(e) => e.stopPropagation()}>
+            <h2>Choose Payment</h2>
+            <div className="payment-grid">
+              <div 
+                className={`payment-card-option ${selectedPaymentMethod === 'cash_on_delivery' ? 'active' : ''}`}
+                onClick={() => setSelectedPaymentMethod('cash_on_delivery')}
+              >
+                <div className="pay-icon">💵</div>
+                <span>Cash/UPI on Delivery</span>
+              </div>
+              <div 
+                className={`payment-card-option ${selectedPaymentMethod === 'online_payment' ? 'active' : ''}`}
+                onClick={() => setSelectedPaymentMethod('online_payment')}
+              >
+                <div className="pay-icon">💳</div>
+                <span>Secure Online Pay</span>
+              </div>
             </div>
-            <div className="modal-actions">
-              <button className="confirm-btn" onClick={handlePaymentConfirm}>Confirm Payment</button>
-              <button className="cancel-btn" onClick={() => setShowPaymentModal(false)}>Cancel</button>
+            
+            <div className="modal-actions" style={{ marginTop: '2.5rem' }}>
+              <button 
+                className="confirm-btn" 
+                onClick={handlePaymentConfirm}
+                disabled={!selectedPaymentMethod}
+                style={{ width: '100%', opacity: selectedPaymentMethod ? 1 : 0.5 }}
+              >
+                Complete Payment Plan
+              </button>
             </div>
           </div>
         </div>

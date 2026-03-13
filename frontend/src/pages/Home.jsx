@@ -6,7 +6,8 @@ import {
   GraduationCap, Bell, LogOut, Search, Menu, ShoppingCart, Package, 
   User, PlusCircle, MessageSquare, BookOpen, BellRing, Eye, Heart, 
   Calendar, Truck, MapPin, CreditCard, Bot, Send, Check, ArrowLeft, 
-  Edit3, Camera, Save, X, Info, Zap, Shield, Recycle, Trash2, Mail, Phone, MapPinIcon
+  Edit3, Camera, Save, X, Info, Zap, Shield, Recycle, Trash2, Mail, Phone, MapPinIcon,
+  TrendingUp, Award, Clock
 } from "lucide-react";
 
 function Home({ user: initialUser, setUser: setGlobalUser }) {
@@ -1461,6 +1462,54 @@ const PersonalizedHome = ({
       {/* Main Feed Content */}
       <main className="modern-feed-main">
         <div className="feed-wrapper-container">
+          {/* Dashboard Welcome Header */}
+          <div className="dashboard-welcome-banner grad-surface">
+            <div className="welcome-text-content">
+              <h1>Welcome back, {user?.name?.split(' ')[0] || 'User'}! 👋</h1>
+              <p>Everything's looking great today. You have 3 new notifications.</p>
+            </div>
+            <div className="welcome-stats">
+              <div className="mini-stat">
+                <div className="stat-circle"><Award size={20} /></div>
+                <div>
+                  <span className="lbl">Campus XP</span>
+                  <span className="val">1,240</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Stats Grid */}
+          <div className="quick-stats-grid">
+            <div className="stat-pill-card glass">
+              <div className="stat-pill-icon p-purp"><Package size={20} /></div>
+              <div className="stat-pill-info">
+                <span className="pill-val">{items.length}</span>
+                <span className="pill-lbl">Live Items</span>
+              </div>
+            </div>
+            <div className="stat-pill-card glass">
+              <div className="stat-pill-icon p-green"><TrendingUp size={20} /></div>
+              <div className="stat-pill-info">
+                <span className="pill-val">48</span>
+                <span className="pill-lbl">Successful Trades</span>
+              </div>
+            </div>
+            <div className="stat-pill-card glass">
+              <div className="stat-pill-icon p-amber"><ShoppingCart size={20} /></div>
+              <div className="stat-pill-info">
+                <span className="pill-val">{unreadCount}</span>
+                <span className="pill-lbl">Cart Items</span>
+              </div>
+            </div>
+            <div className="stat-pill-card glass">
+              <div className="stat-pill-icon p-rose"><Clock size={20} /></div>
+              <div className="stat-pill-info">
+                <span className="pill-val">Active</span>
+                <span className="pill-lbl">System Status</span>
+              </div>
+            </div>
+          </div>
           {/* Modern Search Bar */}
           <div className="modern-search-section">
             <div className="search-input-wrapper">
@@ -1518,50 +1567,35 @@ const PersonalizedHome = ({
                   <div className="card-header-section">
                     <div className="seller-info-compact">
                       <img
-                        src={getSellerPhotoUrl(item.seller)}
-                        alt={item.seller?.name || 'Seller'}
+                        src={getSellerPhotoUrl(item.seller?.photo || item.sellerId?.photo)}
+                        alt={item.seller?.name || item.sellerId?.username || 'Seller'}
                         className="seller-avatar-small"
                         onError={(e) => (e.target.src = "/default-avatar.png")}
                       />
                       <div className="seller-details-compact">
-                        <h4>{item.seller?.name || 'Unknown'}</h4>
-                        <p>{item.seller?.department || 'Student'}</p>
+                        <h4>{item.seller?.name || item.sellerId?.username || 'Student'}</h4>
+                        <p>{item.seller?.department || item.sellerId?.department || 'Student'}</p>
                       </div>
                     </div>
-                    <button className="card-menu-btn">⋯</button>
+                    {/* Stock Badge */}
+                    <div className={`card-availability ${(!item.available || item.quantity === 0) ? 'sold' : 'available'}`}>
+                      {(!item.available || item.quantity === 0) ? 'Sold Out' : `✓ ${item.quantity} Available`}
+                    </div>
                   </div>
 
                   {/* Product Image */}
                   <div className="card-image-container">
-                    {item.photos && item.photos.length > 0 ? (
-                      <img
-                        src={`${API_BASE}/uploads/${item.photos[0]}`}
-                        alt={item.name}
-                        className="card-product-image"
-                        onError={(e) => (e.target.src = "/placeholder-item.png")}
-                      />
-                    ) : (
-                      <div className="card-image-placeholder">
-                        <span className="placeholder-emoji">📦</span>
-                      </div>
-                    )}
-                    
-                    {/* Stock Badge */}
-                    <div className={`stock-badge ${!item.available || item.quantity === 0 ? 'out-of-stock' : 'in-stock'}`}>
-                      {!item.available || item.quantity === 0 ? '❌ Out of Stock' : `✓ ${item.quantity} Available`}
-                    </div>
+                    <img
+                      src={`${API_BASE}/uploads/${item.photo || (item.photos && item.photos[0])}`}
+                      alt={item.name}
+                      className="card-product-image"
+                      onError={(e) => (e.target.src = "/placeholder-item.png")}
+                    />
+                    <div className="floating-price-tag">₹{item.price}</div>
                   </div>
 
                   {/* Card Content */}
                   <div className="card-content-section">
-                    <div className="card-price-row">
-                      <span className="card-price">₹{item.price}</span>
-                      <div className="card-stats">
-                        <span className="stat-item"><Eye size={14} /> 0</span>
-                        <span className="stat-item"><Heart size={14} /> 0</span>
-                      </div>
-                    </div>
-
                     <h3 className="card-product-title">{item.name}</h3>
 
                     <div className="card-meta-info">
@@ -1574,6 +1608,7 @@ const PersonalizedHome = ({
                     </div>
 
                     <p className="card-posted-time">
+                      <Clock size={12} style={{ marginRight: '4px' }} />
                       Posted {new Date(item.createdAt || Date.now()).toLocaleDateString()}
                     </p>
                   </div>

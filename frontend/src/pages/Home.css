@@ -54,11 +54,144 @@
 }
 
 body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-        'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+    font-family: 'Outfit', sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background: var(--gray-50);
+    background: #f8fafc;
+    color: #1e293b;
+}
+
+/* ==================== DASHBOARD DASHBOARD ENHANCEMENTS ==================== */
+.dashboard-welcome-banner {
+    background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
+    border: 1px solid rgba(255, 255, 255, 1);
+    border-radius: 20px;
+    padding: 2rem 2.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05);
+    position: relative;
+    overflow: hidden;
+    animation: fadeIn 0.8s ease;
+}
+
+.dashboard-welcome-banner::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -10%;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.08) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+.welcome-text-content h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 0.5rem;
+    letter-spacing: -1px;
+}
+
+.welcome-text-content p {
+    color: #64748b;
+    font-size: 1rem;
+}
+
+.welcome-stats {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.mini-stat {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1.25rem;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    border: 1px solid #f1f5f9;
+}
+
+.stat-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--grad-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+.mini-stat .lbl {
+    display: block;
+    font-size: 0.75rem;
+    color: #94a3b8;
+    text-transform: uppercase;
+    font-weight: 700;
+}
+
+.mini-stat .val {
+    display: block;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #1e293b;
+}
+
+.quick-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+    animation: slideUpFade 0.6s ease-out;
+}
+
+.stat-pill-card {
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    border-radius: 20px;
+    transition: all 0.3s ease;
+}
+
+.stat-pill-card:hover {
+    transform: translateY(-5px);
+    background: white;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+.stat-pill-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.p-purp { background: rgba(99, 102, 241, 0.1); color: #6366f1; }
+.p-green { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+.p-amber { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+.p-rose { background: rgba(244, 63, 94, 0.1); color: #f43f5e; }
+
+.stat-pill-info .pill-val {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1;
+}
+
+.stat-pill-info .pill-lbl {
+    font-size: 0.875rem;
+    color: #64748b;
+    font-weight: 500;
 }
 
 /* ==================== MODERN FEED WRAPPER ==================== */
@@ -157,7 +290,7 @@ body {
 .hamburger-line {
     width: 26px;
     height: 3px;
-    background: linear-gradient(90deg, var(--gradient-primary-start), var(--gradient-primary-end));
+    background: #6366f1;
     border-radius: 10px;
     transition: var(--transition-base);
 }
@@ -266,13 +399,13 @@ body {
 }
 
 .notification-icon {
-    font-size: 1.4rem;
-    filter: grayscale(0.3);
+    color: #6366f1;
     transition: var(--transition-base);
 }
 
 .modern-notification-btn:hover .notification-icon {
-    filter: grayscale(0);
+    color: #4f46e5;
+    transform: scale(1.1);
     animation: ring 0.5s ease;
 }
 
@@ -479,47 +612,48 @@ body {
 }
 
 .sidebar-user-card {
-    background: linear-gradient(135deg, var(--gradient-primary-start), var(--gradient-primary-end));
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    border-radius: 20px;
     padding: 1.5rem;
-    border-radius: 16px;
     display: flex;
     align-items: center;
-    gap: 1rem;
-    box-shadow: var(--shadow-md);
-    animation: fadeIn 0.8s ease;
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+    color: white;
+    box-shadow: 0 15px 25px -5px rgba(99, 102, 241, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
 }
 
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: scale(0.95);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
+.sidebar-user-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 20px 30px -5px rgba(99, 102, 241, 0.4);
 }
 
 .sidebar-user-avatar {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
     object-fit: cover;
-    border: 3px solid var(--white);
-    box-shadow: var(--shadow);
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.1);
 }
 
 .sidebar-user-info h3 {
-    color: var(--white);
-    font-size: 1rem;
+    color: white;
+    font-size: 1.1rem;
     font-weight: 700;
     margin: 0;
+    letter-spacing: -0.3px;
 }
 
 .sidebar-user-info p {
-    color: rgba(255, 255, 255, 0.9);
-    font-size: 0.85rem;
-    margin: 0.25rem 0 0 0;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.8rem;
+    opacity: 0.85;
+    margin: 2px 0 0 0;
+    text-transform: uppercase;
+    font-weight: 600;
 }
 
 .sidebar-nav {
@@ -551,7 +685,7 @@ body {
 }
 
 .nav-item-icon {
-    font-size: 1.3rem;
+    color: #6366f1;
     transition: var(--transition-base);
 }
 
@@ -661,30 +795,29 @@ body {
 /* ==================== MODERN PRODUCT CARD ==================== */
 .modern-product-card {
     background: var(--white);
-    border-radius: var(--radius-2xl);
+    border-radius: 20px;
     overflow: hidden;
-    box-shadow: var(--shadow-md);
-    transition: var(--transition-base);
-    animation: cardFadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-    border: 1px solid var(--gray-200);
-    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid #f1f5f9;
+    position: relative;
     display: flex;
     flex-direction: column;
+    height: 100%;
 }
 
 .modern-product-card:hover {
     transform: translateY(-8px);
-    box-shadow: var(--shadow-xl);
-    border-color: var(--primary);
+    box-shadow: 0 30px 60px -12px rgba(99, 102, 241, 0.15);
+    border-color: rgba(99, 102, 241, 0.3);
 }
 
 /* Card Header */
 .card-header-section {
+    padding: 1.25rem 1.5rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 1rem 1.25rem;
-    border-bottom: 1px solid var(--gray-100);
+    background: rgba(255, 255, 255, 0.5);
 }
 
 .seller-info-compact {
@@ -2235,15 +2368,15 @@ body {
     right: 2rem;
     width: 64px;
     height: 64px;
-    border-radius: var(--radius-full);
-    background: var(--grad-primary);
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
     border: none;
     box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.4);
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.75rem;
+    color: white;
     transition: var(--transition-base);
     z-index: 1000;
 }
@@ -2300,12 +2433,12 @@ body {
 .bot-avatar {
     width: 40px;
     height: 40px;
-    border-radius: var(--radius-full);
+    border-radius: 50%;
     background: rgba(255, 255, 255, 0.2);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.25rem;
+    color: white;
 }
 
 .chatbot-close {
@@ -2425,18 +2558,27 @@ body {
 .edit-profile-btn, 
 .change-password-btn,
 .empty-state-btn,
-.card-action-btn {
+.card-action-btn,
+.chatbot-toggle,
+.chatbot-send {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
     gap: 8px !important;
 }
 
-.nav-item-icon, 
-.notification-icon, 
-.logout-icon, 
-.search-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.nav-item-icon,
+.notification-icon,
+.logout-icon,
+.search-icon,
+.chatbot-toggle,
+.chatbot-send {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+.chatbot-toggle svg, 
+.chatbot-send svg {
+    color: white !important;
 }
