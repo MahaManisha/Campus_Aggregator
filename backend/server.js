@@ -17,6 +17,7 @@ import session from "express-session";
 import { fileURLToPath } from "url";
 import Razorpay from "razorpay";
 import crypto from "crypto";
+import nodemailer from "nodemailer";
 
 // ✅ Get __dirname equivalent for ES modules
 const __filename = fileURLToPath(import.meta.url);
@@ -161,8 +162,13 @@ app.post("/api/users/signup", generalUpload.single("photo"), async (req, res) =>
     if (!email.endsWith("@nec.edu.in"))
       return res.status(400).json({ message: "Use a valid @nec.edu.in email" });
 
+    console.log(`Signup attempt for username: [${username}], email: [${email}]`);
     const existing = await User.findOne({ $or: [{ email }, { username }] });
-    if (existing) return res.status(400).json({ message: "User already exists" });
+    if (existing) {
+      console.log(`Match found! Existing user: username: [${existing.username}], email: [${existing.email}]`);
+      const matchField = existing.email === email ? "email" : "username";
+      return res.status(400).json({ message: `User with this ${matchField} already exists` });
+    }
 
     if (password.length < 8)
       return res.status(400).json({ message: "Password must be at least 8 chars" });
@@ -214,6 +220,117 @@ app.post("/api/users/login", async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 });
+
+app.post("/api/users/change-password", protect, async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({ message: "Both current and new passwords are required" });
+    }
+
+    const user = await User.findById(req.user.id);
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    if (!user.password && user.googleId) {
+      return res.status(400).json({ message: "Accounts logged in with Google cannot change password here" });
+    }
+
+    const isMatch = await bcrypt.compare(currentPassword, user.password);
+    if (!isMatch) {
+      return res.status(400).json({ message: "Incorrect current password" });
+    }
+
+    if (newPassword.length < 8) {
+      return res.status(400).json({ message: "New password must be at least 8 characters" });
+    }
+
+    const hashed = await bcrypt.hash(newPassword, 10);
+    user.password = hashed;
+    await user.save();
+
+    res.status(200).json({ message: "Password changed successfully" });
+  } catch (err) {
+    console.error("Change password error:", err);
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// ================== FORGOT/RESET PASSWORD ROUTES ==================
+app.post("/api/users/forgot-password", async (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!email) return res.status(400).json({ message: "Email is required" });
+
+    const user = await User.findOne({ email });
+    if (!user) return res.status(404).json({ message: "No user with this email exists" });
+
+    // Generate reset token
+    const resetToken = crypto.randomBytes(20).toString("hex");
+    user.resetPasswordToken = resetToken;
+    user.resetPasswordExpires = Date.now() + 3600000; // 1 hour
+    await user.save();
+
+    // Create transporter
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS,
+      },
+    });
+
+    const resetURL = `${process.env.FRONTEND_URL || "http://localhost:5173"}/reset-password/${resetToken}`;
+
+    const mailOptions = {
+      to: user.email,
+      from: process.env.EMAIL_USER,
+      subject: "Campus Aggregator - Password Reset",
+      text: `You are receiving this because you (or someone else) have requested the reset of the password for your account.\n\n` +
+        `Please click on the following link, or paste this into your browser to complete the process within one hour of receiving it:\n\n` +
+        `${resetURL}\n\n` +
+        `If you did not request this, please ignore this email and your password will remain unchanged.\n`,
+    };
+
+    await transporter.sendMail(mailOptions);
+    res.status(200).json({ message: "Password reset link sent to your email" });
+  } catch (err) {
+    console.error("Forgot password error:", err);
+    res.status(500).json({ message: "Error sending reset link. Check your email config in .env" });
+  }
+});
+
+app.post("/api/users/reset-password/:token", async (req, res) => {
+  try {
+    const { token } = req.params;
+    const { password } = req.body;
+
+    if (!password || password.length < 8) {
+      return res.status(400).json({ message: "Password must be at least 8 characters" });
+    }
+
+    const user = await User.findOne({
+      resetPasswordToken: token,
+      resetPasswordExpires: { $gt: Date.now() },
+    });
+
+    if (!user) {
+      return res.status(400).json({ message: "Password reset token is invalid or has expired" });
+    }
+
+    // Set new password
+    const hashed = await bcrypt.hash(password, 10);
+    user.password = hashed;
+    user.resetPasswordToken = undefined;
+    user.resetPasswordExpires = undefined;
+    await user.save();
+
+    res.status(200).json({ message: "Password has been reset successfully" });
+  } catch (err) {
+    console.error("Reset password error:", err);
+    res.status(500).json({ message: err.message });
+  }
+});
+
 
 // ================== PROFILE ROUTES ==================
 app.get("/api/users/profile", protect, async (req, res) => {
@@ -312,7 +429,7 @@ app.post("/api/payment/verify", async (req, res) => {
 
 // ================== 404 HANDLER ==================
 app.use((req, res) => {
-  res.status(404).json({ message: "Route not found", path: req.path });
+  res.status(404).json({ message: "Route not found", path: req.path, method: req.method });
 });
 
 // ================== GLOBAL ERROR HANDLER ==================

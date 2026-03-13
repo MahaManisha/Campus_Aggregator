@@ -15,6 +15,8 @@ import PaymentPage from "./pages/PaymentPage"; // Razorpay Checkout
 import PaymentSuccess from "./pages/PaymentSuccess";
 import Notifications from "./pages/Notifications";
 import MyItems from "./pages/MyItems";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 
 // Knowledge Pages
 import KnowledgeShare from "./pages/KnowledgeShare";
@@ -86,6 +88,8 @@ function App() {
         {/* Public Pages */}
         <Route path="/login" element={<Login setUser={handleLogin} />} />
         <Route path="/signup" element={<Signup setUser={handleLogin} />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password/:token" element={<ResetPassword />} />
 
         {/* Auth Success (Google OAuth) */}
         <Route

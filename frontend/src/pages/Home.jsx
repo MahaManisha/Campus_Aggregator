@@ -2,6 +2,12 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Home.css";
+import { 
+  GraduationCap, Bell, LogOut, Search, Menu, ShoppingCart, Package, 
+  User, PlusCircle, MessageSquare, BookOpen, BellRing, Eye, Heart, 
+  Calendar, Truck, MapPin, CreditCard, Bot, Send, Check, ArrowLeft, 
+  Edit3, Camera, Save, X, Info, Zap, Shield, Recycle, Trash2, Mail, Phone, MapPinIcon
+} from "lucide-react";
 
 function Home({ user: initialUser, setUser: setGlobalUser }) {
   const navigate = useNavigate();
@@ -19,6 +25,12 @@ function Home({ user: initialUser, setUser: setGlobalUser }) {
   const [photoPreview, setPhotoPreview] = useState(null);
   const [updateLoading, setUpdateLoading] = useState(false);
   const [message, setMessage] = useState({ text: "", type: "" });
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const [passwordData, setPasswordData] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: ""
+  });
   
   // Notification states
   const [notifications, setNotifications] = useState([]);
@@ -389,18 +401,20 @@ function Home({ user: initialUser, setUser: setGlobalUser }) {
     }
   };
 
-  // -------------------- Sync with initialUser prop --------------------
   useEffect(() => {
     if (initialUser && initialUser.role !== "admin") {
-      setUser(initialUser);
-      setFormData({
-        name: initialUser.name || "",
-        contact: initialUser.contact || "",
-        department: initialUser.department || "",
-        year: initialUser.year || ""
-      });
+      // Only update if the user ID or basic info has changed to avoid blinking
+      if (!user || user._id !== initialUser._id) {
+        setUser(initialUser);
+        setFormData({
+          name: initialUser.name || "",
+          contact: initialUser.contact || "",
+          department: initialUser.department || "",
+          year: initialUser.year || ""
+        });
+      }
     }
-  }, [initialUser]);
+  }, [initialUser, user]);
 
   // -------------------- Logout --------------------
   const handleLogout = () => {
@@ -433,6 +447,58 @@ function Home({ user: initialUser, setUser: setGlobalUser }) {
       ...formData,
       [e.target.name]: e.target.value
     });
+  };
+
+  const handlePasswordDataChange = (e) => {
+    setPasswordData({
+      ...passwordData,
+      [e.target.name]: e.target.value
+    });
+  };
+
+  const handleCancelPasswordChange = () => {
+    setIsChangingPassword(false);
+    setPasswordData({
+      currentPassword: "",
+      newPassword: "",
+      confirmPassword: ""
+    });
+    setMessage({ text: "", type: "" });
+  };
+
+  const handleChangePasswordSubmit = async (e) => {
+    e.preventDefault();
+    if (passwordData.newPassword !== passwordData.confirmPassword) {
+      return setMessage({ text: "New passwords do not match", type: "error" });
+    }
+
+    setUpdateLoading(true);
+    setMessage({ text: "", type: "" });
+
+    try {
+      const token = localStorage.getItem("token");
+      const response = await fetch(`${API_BASE}/api/users/change-password`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          currentPassword: passwordData.currentPassword,
+          newPassword: passwordData.newPassword
+        })
+      });
+
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Failed to change password");
+
+      setMessage({ text: "Password changed successfully", type: "success" });
+      handleCancelPasswordChange();
+    } catch (err) {
+      setMessage({ text: err.message, type: "error" });
+    } finally {
+      setUpdateLoading(false);
+    }
   };
 
   const handlePhotoChange = (e) => {
@@ -548,131 +614,120 @@ function Home({ user: initialUser, setUser: setGlobalUser }) {
 
   // -------------------- Render --------------------
   if (loading) return <div className="loading-container">Loading...</div>;
-  if (!user) return (
-    <DefaultHome 
-      scrollToSection={scrollToSection} 
-      navigate={navigate} 
-      isChatOpen={isChatOpen}
-      setIsChatOpen={setIsChatOpen}
-      chatMessages={chatMessages}
-      quickReplies={quickReplies}
-      handleQuickReply={handleQuickReply}
-      isTyping={isTyping}
-      messagesEndRef={messagesEndRef}
-      chatInputRef={chatInputRef}
-      chatInput={chatInput}
-      setChatInput={setChatInput}
-      handleKeyPress={handleKeyPress}
-      handleSendMessage={handleSendMessage}
-    />
-  );
-  
-  if (view === "home") return (
-    <PersonalizedHome 
-      sidebarOpen={sidebarOpen}
-      setSidebarOpen={setSidebarOpen}
-      setView={setView}
-      unreadCount={unreadCount}
-      getPhotoUrl={getPhotoUrl}
-      user={user}
-      handleLogout={handleLogout}
-      navigate={navigate}
-      searchTerm={searchTerm}
-      handleSearch={handleSearch}
-      setSearchTerm={setSearchTerm}
-      items={items}
-      setFilteredItems={setFilteredItems}
-      productsLoading={productsLoading}
-      filteredItems={filteredItems}
-      getSellerPhotoUrl={getSellerPhotoUrl}
-      API_BASE={API_BASE}
-      handleAddToCart={handleAddToCart}
-      handlePayNow={handlePayNow}
-      isChatOpen={isChatOpen}
-      setIsChatOpen={setIsChatOpen}
-      chatMessages={chatMessages}
-      quickReplies={quickReplies}
-      handleQuickReply={handleQuickReply}
-      isTyping={isTyping}
-      messagesEndRef={messagesEndRef}
-      chatInputRef={chatInputRef}
-      chatInput={chatInput}
-      setChatInput={setChatInput}
-      handleKeyPress={handleKeyPress}
-      handleSendMessage={handleSendMessage}
-    />
-  );
 
-  if (view === "profile") return (
-    <ProfileView 
-      photoPreview={photoPreview}
-      getPhotoUrl={getPhotoUrl}
-      setView={setView}
-      setIsEditing={setIsEditing}
-      setMessage={setMessage}
-      isEditing={isEditing}
-      message={message}
-      handleProfileUpdate={handleProfileUpdate}
-      handlePhotoChange={handlePhotoChange}
-      photoFile={photoFile}
-      formData={formData}
-      handleInputChange={handleInputChange}
-      user={user}
-      updateLoading={updateLoading}
-      handleCancelEdit={handleCancelEdit}
-      isChatOpen={isChatOpen}
-      setIsChatOpen={setIsChatOpen}
-      chatMessages={chatMessages}
-      quickReplies={quickReplies}
-      handleQuickReply={handleQuickReply}
-      isTyping={isTyping}
-      messagesEndRef={messagesEndRef}
-      chatInputRef={chatInputRef}
-      chatInput={chatInput}
-      setChatInput={setChatInput}
-      handleKeyPress={handleKeyPress}
-      handleSendMessage={handleSendMessage}
-    />
+  // Stable Layout Wrapper
+  return (
+    <div className="home-layout-container">
+      {!user ? (
+        <DefaultHome 
+          scrollToSection={scrollToSection} 
+          navigate={navigate} 
+          isChatOpen={isChatOpen}
+          setIsChatOpen={setIsChatOpen}
+          chatMessages={chatMessages}
+          quickReplies={quickReplies}
+          handleQuickReply={handleQuickReply}
+          isTyping={isTyping}
+          messagesEndRef={messagesEndRef}
+          chatInputRef={chatInputRef}
+          chatInput={chatInput}
+          setChatInput={setChatInput}
+          handleKeyPress={handleKeyPress}
+          handleSendMessage={handleSendMessage}
+        />
+      ) : view === "home" ? (
+        <PersonalizedHome 
+          sidebarOpen={sidebarOpen}
+          setSidebarOpen={setSidebarOpen}
+          setView={setView}
+          unreadCount={unreadCount}
+          getPhotoUrl={getPhotoUrl}
+          user={user}
+          handleLogout={handleLogout}
+          navigate={navigate}
+          searchTerm={searchTerm}
+          handleSearch={handleSearch}
+          setSearchTerm={setSearchTerm}
+          items={items}
+          setFilteredItems={setFilteredItems}
+          productsLoading={productsLoading}
+          filteredItems={filteredItems}
+          getSellerPhotoUrl={getSellerPhotoUrl}
+          API_BASE={API_BASE}
+          handleAddToCart={handleAddToCart}
+          handlePayNow={handlePayNow}
+          isChatOpen={isChatOpen}
+          setIsChatOpen={setIsChatOpen}
+          chatMessages={chatMessages}
+          quickReplies={quickReplies}
+          handleQuickReply={handleQuickReply}
+          isTyping={isTyping}
+          messagesEndRef={messagesEndRef}
+          chatInputRef={chatInputRef}
+          chatInput={chatInput}
+          setChatInput={setChatInput}
+          handleKeyPress={handleKeyPress}
+          handleSendMessage={handleSendMessage}
+        />
+      ) : view === "profile" ? (
+        <ProfileView 
+          photoPreview={photoPreview}
+          getPhotoUrl={getPhotoUrl}
+          setView={setView}
+          setIsEditing={setIsEditing}
+          setMessage={setMessage}
+          isEditing={isEditing}
+          message={message}
+          handleProfileUpdate={handleProfileUpdate}
+          handlePhotoChange={handlePhotoChange}
+          photoFile={photoFile}
+          formData={formData}
+          handleInputChange={handleInputChange}
+          user={user}
+          updateLoading={updateLoading}
+          handleCancelEdit={handleCancelEdit}
+          isChangingPassword={isChangingPassword}
+          setIsChangingPassword={setIsChangingPassword}
+          passwordData={passwordData}
+          handlePasswordDataChange={handlePasswordDataChange}
+          handleCancelPasswordChange={handleCancelPasswordChange}
+          handleChangePasswordSubmit={handleChangePasswordSubmit}
+          isChatOpen={isChatOpen}
+          setIsChatOpen={setIsChatOpen}
+          chatMessages={chatMessages}
+          quickReplies={quickReplies}
+          handleQuickReply={handleQuickReply}
+          isTyping={isTyping}
+          messagesEndRef={messagesEndRef}
+          chatInputRef={chatInputRef}
+          chatInput={chatInput}
+          setChatInput={setChatInput}
+          handleKeyPress={handleKeyPress}
+          handleSendMessage={handleSendMessage}
+        />
+      ) : (
+        <NotificationsView 
+          setView={setView}
+          unreadCount={unreadCount}
+          markAllAsRead={markAllAsRead}
+          notifications={notifications}
+          markNotificationAsRead={markNotificationAsRead}
+          isChatOpen={isChatOpen}
+          setIsChatOpen={setIsChatOpen}
+          chatMessages={chatMessages}
+          quickReplies={quickReplies}
+          handleQuickReply={handleQuickReply}
+          isTyping={isTyping}
+          messagesEndRef={messagesEndRef}
+          chatInputRef={chatInputRef}
+          chatInput={chatInput}
+          setChatInput={setChatInput}
+          handleKeyPress={handleKeyPress}
+          handleSendMessage={handleSendMessage}
+        />
+      )}
+    </div>
   );
-
-  if (view === "notifications") return (
-    <NotificationsView 
-      setView={setView}
-      unreadCount={unreadCount}
-      markAllAsRead={markAllAsRead}
-      notifications={notifications}
-      markNotificationAsRead={markNotificationAsRead}
-      isChatOpen={isChatOpen}
-      setIsChatOpen={setIsChatOpen}
-      chatMessages={chatMessages}
-      quickReplies={quickReplies}
-      handleQuickReply={handleQuickReply}
-      isTyping={isTyping}
-      messagesEndRef={messagesEndRef}
-      chatInputRef={chatInputRef}
-      chatInput={chatInput}
-      setChatInput={setChatInput}
-      handleKeyPress={handleKeyPress}
-      handleSendMessage={handleSendMessage}
-    />
-  );
-  
-  return <DefaultHome 
-    scrollToSection={scrollToSection} 
-    navigate={navigate}
-    isChatOpen={isChatOpen}
-    setIsChatOpen={setIsChatOpen}
-    chatMessages={chatMessages}
-    quickReplies={quickReplies}
-    handleQuickReply={handleQuickReply}
-    isTyping={isTyping}
-    messagesEndRef={messagesEndRef}
-    chatInputRef={chatInputRef}
-    chatInput={chatInput}
-    setChatInput={setChatInput}
-    handleKeyPress={handleKeyPress}
-    handleSendMessage={handleSendMessage}
-  />;
 }
 
 // -------------------- Sub-Components --------------------
@@ -688,7 +743,7 @@ const Chatbot = ({
         onClick={() => setIsChatOpen(true)}
         className="chatbot-toggle"
       >
-        💬
+        <MessageSquare size={28} color="white" />
       </button>
     )}
 
@@ -696,7 +751,9 @@ const Chatbot = ({
       <div className="chatbot-window">
         <div className="chatbot-header">
           <div className="chatbot-header-info">
-            <div className="bot-avatar">🤖</div>
+            <div className="bot-avatar">
+              <Bot size={24} color="#6366f1" />
+            </div>
             <div>
               <div style={{ fontWeight: 700, fontSize: '1rem' }}>Campus Assistant</div>
               <div style={{ fontSize: '0.75rem', opacity: 0.9 }}>Online • Always here to help</div>
@@ -706,7 +763,7 @@ const Chatbot = ({
             onClick={() => setIsChatOpen(false)}
             className="chatbot-close"
           >
-            ×
+            <X size={20} />
           </button>
         </div>
 
@@ -837,7 +894,7 @@ const Chatbot = ({
             disabled={!chatInput.trim()}
             className="chatbot-send"
           >
-            ➤
+            <Send size={18} />
           </button>
         </div>
       </div>
@@ -928,27 +985,27 @@ const DefaultHome = ({ scrollToSection, navigate, ...chatProps }) => (
       <h2>Why Choose Campus Aggregator?</h2>
       <div className="feature-grid">
         <div className="feature-card">
-          <h3>📚 Rent Books & Items</h3>
+          <h3><BookOpen size={24} style={{ marginBottom: '12px' }} /> Rent Books & Items</h3>
           <p>Access textbooks, lab equipment, calculators, and study materials from seniors at affordable prices.</p>
         </div>
         <div className="feature-card">
-          <h3>🤝 Help Your Community</h3>
+          <h3><User size={24} style={{ marginBottom: '12px' }} /> Help Your Community</h3>
           <p>List items you no longer need and earn extra income while helping juniors.</p>
         </div>
         <div className="feature-card">
-          <h3>🧠 Knowledge Sharing</h3>
+          <h3><Zap size={24} style={{ marginBottom: '12px' }} /> Knowledge Sharing</h3>
           <p>Upload and download study notes, past papers, and learning resources.</p>
         </div>
         <div className="feature-card">
-          <h3>💬 Direct Communication</h3>
+          <h3><MessageSquare size={24} style={{ marginBottom: '12px' }} /> Direct Communication</h3>
           <p>Chat directly with sellers and buyers. No middleman, no hassle.</p>
         </div>
         <div className="feature-card">
-          <h3>🔒 Safe & Secure</h3>
+          <h3><Shield size={24} style={{ marginBottom: '12px' }} /> Safe & Secure</h3>
           <p>Verified college students only. Your campus community ensures trusted transactions.</p>
         </div>
         <div className="feature-card">
-          <h3>♻️ Sustainable Living</h3>
+          <h3><Recycle size={24} style={{ marginBottom: '12px' }} /> Sustainable Living</h3>
           <p>Reduce waste by reusing textbooks and items. Contribute to a greener campus.</p>
         </div>
       </div>
@@ -961,10 +1018,10 @@ const DefaultHome = ({ scrollToSection, navigate, ...chatProps }) => (
         <h3>Ready to join the movement? It's time to share, discover, and connect.</h3>
         <div className="about-buttons">
           <button className="cta-btn primary" onClick={() => navigate("/signup")}>
-            🚀 Get Started
+            <Zap size={18} /> Get Started
           </button>
           <button className="cta-btn secondary" onClick={() => scrollToSection('how-it-works')}>
-            📖 Learn How It Works
+            <Info size={18} /> Learn How It Works
           </button>
         </div>
       </div>
@@ -975,19 +1032,19 @@ const DefaultHome = ({ scrollToSection, navigate, ...chatProps }) => (
       <p className="contact-intro">Have questions or need assistance? We're here to help!</p>
       <div className="contact-details-vertical">
         <div className="contact-item-vertical">
-          <div className="contact-icon">📍</div>
+          <div className="contact-icon"><MapPinIcon size={32} color="#6366f1" /></div>
           <h3>Address</h3>
           <p>National Engineering College</p>
           <p>Kovilpatti, Tamil Nadu</p>
         </div>
         <div className="contact-item-vertical">
-          <div className="contact-icon">📞</div>
+          <div className="contact-icon"><Phone size={32} color="#10b981" /></div>
           <h3>Phone</h3>
           <p><a href="tel:+919486742400">+91 94867 42400</a></p>
           <p><a href="tel:+919025425900">+91 90254 25900</a></p>
         </div>
         <div className="contact-item-vertical">
-          <div className="contact-icon">📧</div>
+          <div className="contact-icon"><Mail size={32} color="#f59e0b" /></div>
           <h3>Email</h3>
           <p><a href="mailto:campusaggregator.app@gmail.com">campusaggregator.app@gmail.com</a></p>
         </div>
@@ -1004,14 +1061,14 @@ const NotificationsView = ({
 }) => (
   <div className="notifications-container">
     <div className="notifications-header">
-      <h2>🔔 Notifications</h2>
+      <h2><BellRing size={24} style={{ marginRight: '8px' }} /> Notifications</h2>
       <div className="notifications-header-actions">
         <button className="back-btn" onClick={() => setView("home")}>
-          ⬅ Back to Home
+          <ArrowLeft size={18} /> Back to Home
         </button>
         {unreadCount > 0 && (
           <button className="mark-all-read-btn" onClick={markAllAsRead}>
-            ✓ Mark All as Read
+            <Check size={18} /> Mark All as Read
           </button>
         )}
       </div>
@@ -1020,7 +1077,8 @@ const NotificationsView = ({
     <div className="notifications-list">
       {notifications.length === 0 ? (
         <div className="no-notifications">
-          <p>📭 No notifications yet</p>
+          <div className="empty-state-icon"><Package size={48} opacity={0.3} /></div>
+          <p>No notifications yet</p>
           <p className="subtitle">You'll be notified when there's activity on your items</p>
         </div>
       ) : (
@@ -1035,10 +1093,10 @@ const NotificationsView = ({
             }}
           >
             <div className="notification-icon">
-              {notification.type === 'request' && '📩'}
-              {notification.type === 'message' && '💬'}
-              {notification.type === 'item' && '📦'}
-              {notification.type === 'system' && '🔔'}
+              {notification.type === 'request' && <PlusCircle size={18} />}
+              {notification.type === 'message' && <MessageSquare size={18} />}
+              {notification.type === 'item' && <Package size={18} />}
+              {notification.type === 'system' && <Bell size={18} />}
             </div>
             <div className="notification-content">
               <p className="notification-message">{notification.message}</p>
@@ -1060,26 +1118,37 @@ const ProfileView = ({
   photoPreview, getPhotoUrl, setView, setIsEditing, 
   setMessage, isEditing, message, handleProfileUpdate, 
   handlePhotoChange, photoFile, formData, handleInputChange, 
-  user, updateLoading, handleCancelEdit, ...chatProps 
+  user, updateLoading, handleCancelEdit, 
+  isChangingPassword, setIsChangingPassword, passwordData,
+  handlePasswordDataChange, handleCancelPasswordChange,
+  handleChangePasswordSubmit, ...chatProps 
 }) => {
   const displayPhotoUrl = photoPreview || getPhotoUrl();
 
   return (
     <div className="profile-container">
       <div className="profile-header">
-        <h2>👤 My Profile</h2>
+        <h2><User size={24} style={{ marginRight: '8px' }} /> My Profile</h2>
         <div className="profile-header-actions">
           <button className="back-btn" onClick={() => {
             setView("home");
             setIsEditing(false);
+            setIsChangingPassword(false);
             setMessage({ text: "", type: "" });
           }}>
-            ⬅ Back to Home
+            <ArrowLeft size={18} /> Back to Home
           </button>
-          {!isEditing && (
-            <button className="edit-profile-btn" onClick={() => setIsEditing(true)}>
-              ✏️ Edit Profile
-            </button>
+          {!isEditing && !isChangingPassword && (
+            <>
+              <button className="edit-profile-btn" onClick={() => setIsEditing(true)}>
+                <Edit3 size={18} /> Edit Profile
+              </button>
+              {!user?.googleId && (
+                <button className="change-password-btn" onClick={() => setIsChangingPassword(true)}>
+                  <Shield size={18} /> Change Password
+                </button>
+              )}
+            </>
           )}
         </div>
       </div>
@@ -1101,7 +1170,8 @@ const ProfileView = ({
                 onError={(e) => (e.target.src = "/default-avatar.png")}
               />
               <div className="photo-overlay">
-                📷 Change Photo
+                <Camera size={24} />
+                <span>Change Photo</span>
               </div>
             </label>
             <input
@@ -1178,28 +1248,95 @@ const ProfileView = ({
 
           <div className="profile-form-actions">
             <button type="submit" className="save-profile-btn" disabled={updateLoading}>
-              {updateLoading ? "Updating..." : "💾 Update Profile"}
+              {updateLoading ? (
+                <>
+                  <div className="loading-spinner-small"></div> Updating...
+                </>
+              ) : (
+                <><Save size={18} /> Save Changes</>
+              )}
             </button>
-            <button type="button" className="cancel-profile-btn" onClick={handleCancelEdit}>
-              ❌ Cancel
+            <button type="button" className="cancel-profile-btn" onClick={handleCancelEdit} disabled={updateLoading}>
+              Cancel
+            </button>
+          </div>
+        </form>
+      ) : isChangingPassword ? (
+        <form onSubmit={handleChangePasswordSubmit} className="profile-edit-form password-form">
+          <div className="profile-form-group">
+            <label>Current Password:</label>
+            <input
+              type="password"
+              name="currentPassword"
+              value={passwordData.currentPassword}
+              onChange={handlePasswordDataChange}
+              placeholder="Enter current password"
+              required
+            />
+          </div>
+          <div className="profile-form-group">
+            <label>New Password:</label>
+            <input
+              type="password"
+              name="newPassword"
+              value={passwordData.newPassword}
+              onChange={handlePasswordDataChange}
+              placeholder="New password (min 8 characters)"
+              required
+              minLength={8}
+            />
+          </div>
+          <div className="profile-form-group">
+            <label>Confirm New Password:</label>
+            <input
+              type="password"
+              name="confirmPassword"
+              value={passwordData.confirmPassword}
+              onChange={handlePasswordDataChange}
+              placeholder="Confirm new password"
+              required
+            />
+          </div>
+          <div className="profile-form-actions">
+            <button type="submit" className="save-profile-btn" disabled={updateLoading}>
+              {updateLoading ? "Updating..." : <><Save size={18} /> Update Password</>}
+            </button>
+            <button type="button" className="cancel-profile-btn" onClick={handleCancelPasswordChange} disabled={updateLoading}>
+              Cancel
             </button>
           </div>
         </form>
       ) : (
         <div className="profile-card">
-          <img
-            src={getPhotoUrl()}
-            alt="Profile"
-            className="profile-photo"
-            onError={(e) => (e.target.src = "/default-avatar.png")}
-          />
+          <div className="profile-photo-wrapper">
+            <img
+              src={getPhotoUrl()}
+              alt="Profile"
+              className="profile-photo"
+              onError={(e) => (e.target.src = "/default-avatar.png")}
+            />
+          </div>
           <div className="profile-details">
-            <p><strong>Name:</strong> {user?.name || "Not set"}</p>
-            <p><strong>Email:</strong> {user?.email || "N/A"}</p>
-            <p><strong>Contact:</strong> {user?.contact || "Not set"}</p>
-            <p><strong>Department:</strong> {user?.department || "Not set"}</p>
-            <p><strong>Year:</strong> {user?.year || "Not set"}</p>
-            <p><strong>Username:</strong> {user?.username || "N/A"}</p>
+            <div className="profile-detail-item">
+              <span className="detail-label">Full Name</span>
+              <span className="detail-value">{user?.name || "Not set"}</span>
+            </div>
+            <div className="profile-detail-item">
+              <span className="detail-label">Email Address</span>
+              <span className="detail-value">{user?.email || "N/A"}</span>
+            </div>
+            <div className="profile-detail-item">
+              <span className="detail-label">Contact Number</span>
+              <span className="detail-value">{user?.contact || "Not set"}</span>
+            </div>
+            <div className="profile-detail-item">
+              <span className="detail-label">Department</span>
+              <span className="detail-value">{user?.department || "Not set"}</span>
+            </div>
+            <div className="profile-detail-item">
+              <span className="detail-label">Year of Study</span>
+              <span className="detail-value">{user?.year ? `Year ${user.year}` : "Not set"}</span>
+            </div>
           </div>
         </div>
       )}
@@ -1227,7 +1364,9 @@ const PersonalizedHome = ({
             <span className="hamburger-line"></span>
           </button>
           <h1 className="modern-logo grad-text">
-            <span className="logo-icon">🎓</span>
+            <div className="logo-icon">
+              <GraduationCap size={24} color="white" />
+            </div>
             Campus Aggregator
           </h1>
         </div>
@@ -1238,7 +1377,7 @@ const PersonalizedHome = ({
             onClick={() => setView("notifications")}
             title="Notifications"
           >
-            <span className="notification-icon">🔔</span>
+            <Bell size={22} className="notification-icon" />
             {unreadCount > 0 && (
               <span className="notification-badge">{unreadCount > 99 ? '99+' : unreadCount}</span>
             )}
@@ -1258,7 +1397,7 @@ const PersonalizedHome = ({
           </div>
           
           <button onClick={handleLogout} className="modern-logout-btn">
-            <span className="logout-icon">🚪</span>
+            <LogOut size={20} className="logout-icon" />
             <span>Logout</span>
           </button>
         </div>
@@ -1284,35 +1423,35 @@ const PersonalizedHome = ({
 
           <nav className="sidebar-nav">
             <button className="sidebar-nav-item" onClick={() => navigate("/add-item")}>
-              <span className="nav-item-icon">➕</span>
+              <PlusCircle size={18} className="nav-item-icon" />
               <span className="nav-item-text">Add Item</span>
             </button>
             <button className="sidebar-nav-item" onClick={() => navigate("/cart")}>
-              <span className="nav-item-icon">🛒</span>
+              <ShoppingCart size={18} className="nav-item-icon" />
               <span className="nav-item-text">My Cart</span>
             </button>
             <button className="sidebar-nav-item" onClick={() => navigate("/my-items")}>
-              <span className="nav-item-icon">📦</span>
+              <Package size={18} className="nav-item-icon" />
               <span className="nav-item-text">My Items</span>
             </button>
             <button className="sidebar-nav-item" onClick={() => navigate("/contact")}>
-              <span className="nav-item-icon">📞</span>
+              <MessageSquare size={18} className="nav-item-icon" />
               <span className="nav-item-text">Contact Seller</span>
             </button>
             <button className="sidebar-nav-item" onClick={() => navigate("/requests")}>
-              <span className="nav-item-icon">📩</span>
+              <BellRing size={18} className="nav-item-icon" />
               <span className="nav-item-text">Buyer Requests</span>
             </button>
             <button className="sidebar-nav-item" onClick={() => navigate("/knowledge-share")}>
-              <span className="nav-item-icon">🧠</span>
+              <BookOpen size={18} className="nav-item-icon" />
               <span className="nav-item-text">Knowledge Share</span>
             </button>
             <button className="sidebar-nav-item" onClick={() => navigate("/knowledge-list")}>
-              <span className="nav-item-icon">📚</span>
+              <BookOpen size={18} className="nav-item-icon" />
               <span className="nav-item-text">Explore Notes</span>
             </button>
             <button className="sidebar-nav-item" onClick={() => setView("profile")}>
-              <span className="nav-item-icon">👤</span>
+              <User size={18} className="nav-item-icon" />
               <span className="nav-item-text">My Profile</span>
             </button>
           </nav>
@@ -1325,7 +1464,7 @@ const PersonalizedHome = ({
           {/* Modern Search Bar */}
           <div className="modern-search-section">
             <div className="search-input-wrapper">
-              <span className="search-icon">🔍</span>
+              <Search size={20} className="search-icon" />
               <input
                 type="text"
                 placeholder="Search for items, categories..."
@@ -1362,11 +1501,13 @@ const PersonalizedHome = ({
             </div>
           ) : filteredItems.length === 0 ? (
             <div className="modern-empty-state">
-              <div className="empty-state-icon">📦</div>
+              <div className="empty-state-icon">
+                <Package size={64} color="#6366f1" />
+              </div>
               <h2>No Items Found</h2>
               <p>Be the first to add items to the feed!</p>
               <button className="empty-state-btn" onClick={() => navigate("/add-item")}>
-                ➕ Add Your First Item
+                <PlusCircle size={18} /> Add Your First Item
               </button>
             </div>
           ) : (
@@ -1416,8 +1557,8 @@ const PersonalizedHome = ({
                     <div className="card-price-row">
                       <span className="card-price">₹{item.price}</span>
                       <div className="card-stats">
-                        <span className="stat-item">👁️ 0</span>
-                        <span className="stat-item">❤️ 0</span>
+                        <span className="stat-item"><Eye size={14} /> 0</span>
+                        <span className="stat-item"><Heart size={14} /> 0</span>
                       </div>
                     </div>
 
@@ -1425,10 +1566,10 @@ const PersonalizedHome = ({
 
                     <div className="card-meta-info">
                       <span className="meta-tag">
-                        📅 {item.yearsUsed} {item.yearsUsed === 1 ? 'year' : 'years'}
+                        <Calendar size={14} /> {item.yearsUsed} {item.yearsUsed === 1 ? 'year' : 'years'}
                       </span>
                       <span className="meta-tag">
-                        {item.deliveryOption === 'seller_delivery' ? '🚚 Delivery' : '🏃 Pickup'}
+                        {item.deliveryOption === 'seller_delivery' ? <><Truck size={14} /> Delivery</> : <><MapPin size={14} /> Pickup</>}
                       </span>
                     </div>
 
@@ -1444,7 +1585,7 @@ const PersonalizedHome = ({
                       onClick={() => handleAddToCart(item._id)}
                       disabled={!item.available || item.quantity === 0}
                     >
-                      <span className="btn-icon">🛒</span>
+                      <ShoppingCart size={18} />
                       <span className="btn-text">Add to Cart</span>
                     </button>
                     <button
@@ -1452,7 +1593,7 @@ const PersonalizedHome = ({
                       onClick={() => handlePayNow(item)}
                       disabled={!item.available || item.quantity === 0}
                     >
-                      <span className="btn-icon">💳</span>
+                      <CreditCard size={18} />
                       <span className="btn-text">Pay Now</span>
                     </button>
                   </div>

@@ -470,6 +470,26 @@ form button[type="submit"]:disabled {
   transform: none;
 }
 
+/* Forgot Password Link */
+.forgot-password-link-container {
+  text-align: right;
+  margin-top: -10px;
+  margin-bottom: 5px;
+}
+
+.forgot-password-link {
+  color: var(--primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.forgot-password-link:hover {
+  color: var(--primary-dark);
+  text-decoration: underline;
+}
+
 /* ==================== SIGNUP TEXT ==================== */
 .signup-text {
   text-align: center;

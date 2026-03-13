@@ -155,6 +155,12 @@ function Login({ setUser }) {
             />
           </div>
 
+          <div className="forgot-password-link-container">
+            <span onClick={() => navigate("/forgot-password")} className="forgot-password-link">
+              Forgot your password?
+            </span>
+          </div>
+
           <button type="submit" disabled={loading || googleLoading}>
             {loading ? "Logging in..." : "Login"}
           </button>
