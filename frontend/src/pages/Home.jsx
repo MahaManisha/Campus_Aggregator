@@ -546,793 +546,926 @@ function Home({ user: initialUser, setUser: setGlobalUser }) {
     }
   };
 
-  // -------------------- Chatbot Component --------------------
-  const Chatbot = () => (
-    <div className="chatbot-container">
-      {!isChatOpen && (
-        <button
-          onClick={() => setIsChatOpen(true)}
-          className="chatbot-toggle"
-        >
-          💬
-        </button>
-      )}
+  // -------------------- Render --------------------
+  if (loading) return <div className="loading-container">Loading...</div>;
+  if (!user) return (
+    <DefaultHome 
+      scrollToSection={scrollToSection} 
+      navigate={navigate} 
+      isChatOpen={isChatOpen}
+      setIsChatOpen={setIsChatOpen}
+      chatMessages={chatMessages}
+      quickReplies={quickReplies}
+      handleQuickReply={handleQuickReply}
+      isTyping={isTyping}
+      messagesEndRef={messagesEndRef}
+      chatInputRef={chatInputRef}
+      chatInput={chatInput}
+      setChatInput={setChatInput}
+      handleKeyPress={handleKeyPress}
+      handleSendMessage={handleSendMessage}
+    />
+  );
+  
+  if (view === "home") return (
+    <PersonalizedHome 
+      sidebarOpen={sidebarOpen}
+      setSidebarOpen={setSidebarOpen}
+      setView={setView}
+      unreadCount={unreadCount}
+      getPhotoUrl={getPhotoUrl}
+      user={user}
+      handleLogout={handleLogout}
+      navigate={navigate}
+      searchTerm={searchTerm}
+      handleSearch={handleSearch}
+      setSearchTerm={setSearchTerm}
+      items={items}
+      setFilteredItems={setFilteredItems}
+      productsLoading={productsLoading}
+      filteredItems={filteredItems}
+      getSellerPhotoUrl={getSellerPhotoUrl}
+      API_BASE={API_BASE}
+      handleAddToCart={handleAddToCart}
+      handlePayNow={handlePayNow}
+      isChatOpen={isChatOpen}
+      setIsChatOpen={setIsChatOpen}
+      chatMessages={chatMessages}
+      quickReplies={quickReplies}
+      handleQuickReply={handleQuickReply}
+      isTyping={isTyping}
+      messagesEndRef={messagesEndRef}
+      chatInputRef={chatInputRef}
+      chatInput={chatInput}
+      setChatInput={setChatInput}
+      handleKeyPress={handleKeyPress}
+      handleSendMessage={handleSendMessage}
+    />
+  );
 
-      {isChatOpen && (
-        <div className="chatbot-window">
-          <div className="chatbot-header">
-            <div className="chatbot-header-info">
-              <div className="bot-avatar">🤖</div>
-              <div>
-                <div style={{ fontWeight: 700, fontSize: '1rem' }}>Campus Assistant</div>
-                <div style={{ fontSize: '0.75rem', opacity: 0.9 }}>Online • Always here to help</div>
-              </div>
+  if (view === "profile") return (
+    <ProfileView 
+      photoPreview={photoPreview}
+      getPhotoUrl={getPhotoUrl}
+      setView={setView}
+      setIsEditing={setIsEditing}
+      setMessage={setMessage}
+      isEditing={isEditing}
+      message={message}
+      handleProfileUpdate={handleProfileUpdate}
+      handlePhotoChange={handlePhotoChange}
+      photoFile={photoFile}
+      formData={formData}
+      handleInputChange={handleInputChange}
+      user={user}
+      updateLoading={updateLoading}
+      handleCancelEdit={handleCancelEdit}
+      isChatOpen={isChatOpen}
+      setIsChatOpen={setIsChatOpen}
+      chatMessages={chatMessages}
+      quickReplies={quickReplies}
+      handleQuickReply={handleQuickReply}
+      isTyping={isTyping}
+      messagesEndRef={messagesEndRef}
+      chatInputRef={chatInputRef}
+      chatInput={chatInput}
+      setChatInput={setChatInput}
+      handleKeyPress={handleKeyPress}
+      handleSendMessage={handleSendMessage}
+    />
+  );
+
+  if (view === "notifications") return (
+    <NotificationsView 
+      setView={setView}
+      unreadCount={unreadCount}
+      markAllAsRead={markAllAsRead}
+      notifications={notifications}
+      markNotificationAsRead={markNotificationAsRead}
+      isChatOpen={isChatOpen}
+      setIsChatOpen={setIsChatOpen}
+      chatMessages={chatMessages}
+      quickReplies={quickReplies}
+      handleQuickReply={handleQuickReply}
+      isTyping={isTyping}
+      messagesEndRef={messagesEndRef}
+      chatInputRef={chatInputRef}
+      chatInput={chatInput}
+      setChatInput={setChatInput}
+      handleKeyPress={handleKeyPress}
+      handleSendMessage={handleSendMessage}
+    />
+  );
+  
+  return <DefaultHome 
+    scrollToSection={scrollToSection} 
+    navigate={navigate}
+    isChatOpen={isChatOpen}
+    setIsChatOpen={setIsChatOpen}
+    chatMessages={chatMessages}
+    quickReplies={quickReplies}
+    handleQuickReply={handleQuickReply}
+    isTyping={isTyping}
+    messagesEndRef={messagesEndRef}
+    chatInputRef={chatInputRef}
+    chatInput={chatInput}
+    setChatInput={setChatInput}
+    handleKeyPress={handleKeyPress}
+    handleSendMessage={handleSendMessage}
+  />;
+}
+
+// -------------------- Sub-Components --------------------
+
+const Chatbot = ({ 
+  isChatOpen, setIsChatOpen, chatMessages, quickReplies, 
+  handleQuickReply, isTyping, messagesEndRef, chatInputRef, 
+  chatInput, setChatInput, handleKeyPress, handleSendMessage 
+}) => (
+  <div className="chatbot-container">
+    {!isChatOpen && (
+      <button
+        onClick={() => setIsChatOpen(true)}
+        className="chatbot-toggle"
+      >
+        💬
+      </button>
+    )}
+
+    {isChatOpen && (
+      <div className="chatbot-window">
+        <div className="chatbot-header">
+          <div className="chatbot-header-info">
+            <div className="bot-avatar">🤖</div>
+            <div>
+              <div style={{ fontWeight: 700, fontSize: '1rem' }}>Campus Assistant</div>
+              <div style={{ fontSize: '0.75rem', opacity: 0.9 }}>Online • Always here to help</div>
             </div>
-            <button
-              onClick={() => setIsChatOpen(false)}
-              className="chatbot-close"
-            >
-              ×
-            </button>
           </div>
+          <button
+            onClick={() => setIsChatOpen(false)}
+            className="chatbot-close"
+          >
+            ×
+          </button>
+        </div>
 
-          {chatMessages.length <= 1 && (
-            <div style={{
-              padding: '12px',
-              background: '#f8f9fa',
-              borderBottom: '1px solid #e9ecef',
-              display: 'flex',
-              gap: '8px',
-              flexWrap: 'wrap',
-              justifyContent: 'center'
-            }}>
-              {quickReplies.map(reply => (
-                <button
-                  key={reply.id}
-                  onClick={() => handleQuickReply(reply.text)}
-                  style={{
-                    padding: '8px 14px',
-                    background: 'white',
-                    border: '1px solid #dee2e6',
-                    borderRadius: '20px',
-                    fontSize: '13px',
-                    cursor: 'pointer',
-                    transition: 'all 0.2s',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px'
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = '#667eea';
-                    e.currentTarget.style.color = 'white';
-                    e.currentTarget.style.borderColor = '#667eea';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = 'white';
-                    e.currentTarget.style.color = 'black';
-                    e.currentTarget.style.borderColor = '#dee2e6';
-                  }}
-                >
-                  <span>{reply.icon}</span>
-                  <span>{reply.text}</span>
-                </button>
-              ))}
-            </div>
-          )}
-
-          <div className="chatbot-messages">
-            {chatMessages.map((msg) => (
-              <div key={msg.id} className={`msg-bubble ${msg.sender === 'user' ? 'msg-user' : 'msg-bot'}`}>
-                {msg.text}
-                {msg.suggestions && msg.suggestions.length > 0 && (
-                  <div style={{
-                    display: 'flex',
-                    gap: '4px',
-                    flexWrap: 'wrap',
-                    marginTop: '8px'
-                  }}>
-                    {msg.suggestions.map((suggestion, idx) => (
-                      <button
-                        key={idx}
-                        onClick={() => handleQuickReply(suggestion)}
-                        style={{
-                          padding: '4px 8px',
-                          background: 'rgba(255,255,255,0.2)',
-                          border: '1px solid rgba(255,255,255,0.3)',
-                          borderRadius: '12px',
-                          fontSize: '0.7rem',
-                          color: 'inherit',
-                          cursor: 'pointer'
-                        }}
-                      >
-                        {suggestion}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
-
-            {isTyping && (
-              <div style={{
-                display: 'flex',
-                justifyContent: 'flex-start',
-                marginBottom: '16px'
-              }}>
-                <div style={{
-                  padding: '12px 16px',
-                  borderRadius: '18px 18px 18px 4px',
+        {chatMessages.length <= 1 && (
+          <div style={{
+            padding: '12px',
+            background: '#f8f9fa',
+            borderBottom: '1px solid #e9ecef',
+            display: 'flex',
+            gap: '8px',
+            flexWrap: 'wrap',
+            justifyContent: 'center'
+          }}>
+            {quickReplies.map(reply => (
+              <button
+                key={reply.id}
+                onClick={() => handleQuickReply(reply.text)}
+                style={{
+                  padding: '8px 14px',
                   background: 'white',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+                  border: '1px solid #dee2e6',
+                  borderRadius: '20px',
+                  fontSize: '13px',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s',
                   display: 'flex',
-                  gap: '4px',
-                  alignItems: 'center'
-                }}>
-                  <div className="typing-dot" style={{
-                    width: '8px',
-                    height: '8px',
-                    borderRadius: '50%',
-                    background: '#667eea',
-                    animation: 'bounce 1.4s infinite ease-in-out 0.2s'
-                  }} />
-                  <div className="typing-dot" style={{
-                    width: '8px',
-                    height: '8px',
-                    borderRadius: '50%',
-                    background: '#667eea',
-                    animation: 'bounce 1.4s infinite ease-in-out 0.4s'
-                  }} />
-                </div>
-              </div>
-            )}
-            <div ref={messagesEndRef} />
-          </div>
-
-          <div className="chatbot-input-area">
-            <input
-              ref={chatInputRef}
-              type="text"
-              className="chatbot-input"
-              value={chatInput}
-              onChange={(e) => setChatInput(e.target.value)}
-              onKeyPress={handleKeyPress}
-              placeholder="Type your message..."
-            />
-            <button
-              onClick={() => handleSendMessage()}
-              disabled={!chatInput.trim()}
-              className="chatbot-send"
-            >
-              ➤
-            </button>
-          </div>
-        </div>
-      )}
-
-      <style>{`
-        @keyframes bounce {
-          0%, 60%, 100% {
-            transform: translateY(0);
-          }
-          30% {
-            transform: translateY(-8px);
-          }
-        }
-      `}</style>
-    </div>
-  );
-
-  // -------------------- Default Home (Guest View) --------------------
-  const DefaultHome = () => (
-    <div className="default-home-container">
-      <nav className="top-navbar">
-        <div className="top-navbar-container">
-          <div className="navbar-logo">
-            <h1>Campus Aggregator</h1>
-          </div>
-          <ul className="navbar-menu">
-            <li><a onClick={() => scrollToSection('hero')}>Home</a></li>
-            <li><a onClick={() => scrollToSection('how-it-works')}>How It Works</a></li>
-            <li><a onClick={() => scrollToSection('about-us')}>About Us</a></li>
-            <li><a onClick={() => scrollToSection('contact-us')}>Contact Us</a></li>
-          </ul>
-          <div className="navbar-auth-buttons">
-            <button className="navbar-login-btn" onClick={() => navigate("/login")}>Login</button>
-            <button className="navbar-signup-btn" onClick={() => navigate("/signup")}>Sign Up</button>
-          </div>
-        </div>
-      </nav>
-
-      <section id="hero" className="hero">
-        <div className="hero-text">
-          <h1 className="hero-title">Welcome to <span>Campus Aggregator</span></h1>
-          <p className="hero-subtitle">
-            Your one-stop platform to <strong>share</strong> and <strong>borrow</strong> 
-            essential campus items — from books to calculators!
-          </p>
-        </div>
-      </section>
-
-      <section className="image-collage-section">
-        <div className="collage-container">
-          <div className="collage-image">
-            <img src="/collage-image-1.jpg" alt="Campus Life 1" />
-            <div className="image-overlay"></div>
-          </div>
-          <div className="collage-image">
-            <img src="/collage-image-2.jpg" alt="Campus Life 2" />
-            <div className="image-overlay"></div>
-          </div>
-          <div className="collage-image">
-            <img src="/collage-image-3.jpg" alt="Campus Life 3" />
-            <div className="image-overlay"></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="how-it-works" className="how-it-works">
-        <h2>How It Works</h2>
-        <div className="steps-container">
-          <div className="step">
-            <div className="step-number">1</div>
-            <h3>List or Browse</h3>
-            <p>Add items you want to rent/sell or search for what you need from peers.</p>
-          </div>
-          <div className="step">
-            <div className="step-number">2</div>
-            <h3>Connect</h3>
-            <p>Contact sellers directly, arrange pickup, and complete the transaction.</p>
-          </div>
-          <div className="step">
-            <div className="step-number">3</div>
-            <h3>Share Knowledge</h3>
-            <p>Upload study materials and notes to help fellow students succeed.</p>
-          </div>
-        </div>
-      </section>
-
-      <section className="features">
-        <h2>Why Choose Campus Aggregator?</h2>
-        <div className="feature-grid">
-          <div className="feature-card">
-            <h3>📚 Rent Books & Items</h3>
-            <p>Access textbooks, lab equipment, calculators, and study materials from seniors at affordable prices.</p>
-          </div>
-          <div className="feature-card">
-            <h3>🤝 Help Your Community</h3>
-            <p>List items you no longer need and earn extra income while helping juniors.</p>
-          </div>
-          <div className="feature-card">
-            <h3>🧠 Knowledge Sharing</h3>
-            <p>Upload and download study notes, past papers, and learning resources.</p>
-          </div>
-          <div className="feature-card">
-            <h3>💬 Direct Communication</h3>
-            <p>Chat directly with sellers and buyers. No middleman, no hassle.</p>
-          </div>
-          <div className="feature-card">
-            <h3>🔒 Safe & Secure</h3>
-            <p>Verified college students only. Your campus community ensures trusted transactions.</p>
-          </div>
-          <div className="feature-card">
-            <h3>♻️ Sustainable Living</h3>
-            <p>Reduce waste by reusing textbooks and items. Contribute to a greener campus.</p>
-          </div>
-        </div>
-      </section>
-
-      <section id="about-us" className="about-us-section">
-        <h2>About Us</h2>
-        <p>Campus Aggregator is a student-driven platform designed to make campus life easier and more sustainable.</p>
-        <div className="about-cta">
-          <h3>Ready to join the movement? It's time to share, discover, and connect.</h3>
-          <div className="about-buttons">
-            <button className="cta-btn primary" onClick={() => navigate("/signup")}>
-              🚀 Get Started
-            </button>
-            <button className="cta-btn secondary" onClick={() => scrollToSection('how-it-works')}>
-              📖 Learn How It Works
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <section id="contact-us" className="contact-us-section">
-        <h2>Contact Us</h2>
-        <p className="contact-intro">Have questions or need assistance? We're here to help!</p>
-        <div className="contact-details-vertical">
-          <div className="contact-item-vertical">
-            <div className="contact-icon">📍</div>
-            <h3>Address</h3>
-            <p>National Engineering College</p>
-            <p>Kovilpatti, Tamil Nadu</p>
-          </div>
-          <div className="contact-item-vertical">
-            <div className="contact-icon">📞</div>
-            <h3>Phone</h3>
-            <p><a href="tel:+919486742400">+91 94867 42400</a></p>
-            <p><a href="tel:+919025425900">+91 90254 25900</a></p>
-          </div>
-          <div className="contact-item-vertical">
-            <div className="contact-icon">📧</div>
-            <h3>Email</h3>
-            <p><a href="mailto:campusaggregator.app@gmail.com">campusaggregator.app@gmail.com</a></p>
-          </div>
-        </div>
-      </section>
-
-      <Chatbot />
-    </div>
-  );
-
-  // -------------------- Notifications View --------------------
-  const NotificationsView = () => {
-    return (
-      <div className="notifications-container">
-        <div className="notifications-header">
-          <h2>🔔 Notifications</h2>
-          <div className="notifications-header-actions">
-            <button className="back-btn" onClick={() => setView("home")}>
-              ⬅ Back to Home
-            </button>
-            {unreadCount > 0 && (
-              <button className="mark-all-read-btn" onClick={markAllAsRead}>
-                ✓ Mark All as Read
-              </button>
-            )}
-          </div>
-        </div>
-
-        <div className="notifications-list">
-          {notifications.length === 0 ? (
-            <div className="no-notifications">
-              <p>📭 No notifications yet</p>
-              <p className="subtitle">You'll be notified when there's activity on your items</p>
-            </div>
-          ) : (
-            notifications.map((notification) => (
-              <div
-                key={notification._id}
-                className={`notification-item ${!notification.isRead ? 'unread' : ''}`}
-                onClick={() => {
-                  if (!notification.isRead) {
-                    markNotificationAsRead(notification._id);
-                  }
+                  alignItems: 'center',
+                  gap: '6px'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = '#667eea';
+                  e.currentTarget.style.color = 'white';
+                  e.currentTarget.style.borderColor = '#667eea';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = 'white';
+                  e.currentTarget.style.color = 'black';
+                  e.currentTarget.style.borderColor = '#dee2e6';
                 }}
               >
-                <div className="notification-icon">
-                  {notification.type === 'request' && '📩'}
-                  {notification.type === 'message' && '💬'}
-                  {notification.type === 'item' && '📦'}
-                  {notification.type === 'system' && '🔔'}
-                </div>
-                <div className="notification-content">
-                  <p className="notification-message">{notification.message}</p>
-                  <span className="notification-time">
-                    {new Date(notification.createdAt).toLocaleString()}
-                  </span>
-                </div>
-                {!notification.isRead && <div className="unread-indicator"></div>}
-              </div>
-            ))
-          )}
-        </div>
-
-        <Chatbot />
-      </div>
-    );
-  };
-
-  // -------------------- Profile View --------------------
-  const ProfileView = () => {
-    const displayPhotoUrl = photoPreview || getPhotoUrl();
-
-    return (
-      <div className="profile-container">
-        <div className="profile-header">
-          <h2>👤 My Profile</h2>
-          <div className="profile-header-actions">
-            <button className="back-btn" onClick={() => {
-              setView("home");
-              setIsEditing(false);
-              setMessage({ text: "", type: "" });
-            }}>
-              ⬅ Back to Home
-            </button>
-            {!isEditing && (
-              <button className="edit-profile-btn" onClick={() => setIsEditing(true)}>
-                ✏️ Edit Profile
+                <span>{reply.icon}</span>
+                <span>{reply.text}</span>
               </button>
-            )}
-          </div>
-        </div>
-
-        {message.text && (
-          <div className={`profile-message ${message.type}`}>
-            {message.text}
+            ))}
           </div>
         )}
 
-        {isEditing ? (
-          <form onSubmit={handleProfileUpdate} className="profile-edit-form">
-            <div className="profile-photo-section">
-              <label htmlFor="photo-upload" className="photo-upload-label">
-                <img
-                  src={displayPhotoUrl}
-                  alt="Profile"
-                  className="profile-photo"
-                  onError={(e) => (e.target.src = "/default-avatar.png")}
-                />
-                <div className="photo-overlay">
-                  📷 Change Photo
+        <div className="chatbot-messages">
+          {chatMessages.map((msg) => (
+            <div key={msg.id} className={`msg-bubble ${msg.sender === 'user' ? 'msg-user' : 'msg-bot'}`}>
+              {msg.text}
+              {msg.suggestions && msg.suggestions.length > 0 && (
+                <div style={{
+                  display: 'flex',
+                  gap: '4px',
+                  flexWrap: 'wrap',
+                  marginTop: '8px'
+                }}>
+                  {msg.suggestions.map((suggestion, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => handleQuickReply(suggestion)}
+                      style={{
+                        padding: '4px 8px',
+                        background: 'rgba(255,255,255,0.2)',
+                        border: '1px solid rgba(255,255,255,0.3)',
+                        borderRadius: '12px',
+                        fontSize: '0.7rem',
+                        color: 'inherit',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {suggestion}
+                    </button>
+                  ))}
                 </div>
-              </label>
-              <input
-                type="file"
-                id="photo-upload"
-                accept="image/*"
-                onChange={handlePhotoChange}
-                style={{ display: 'none' }}
-              />
-              {photoFile && (
-                <p className="photo-filename">Selected: {photoFile.name}</p>
               )}
             </div>
+          ))}
 
-            <div className="profile-form-group">
-              <label>Name:</label>
-              <input
-                type="text"
-                name="name"
-                value={formData.name}
-                onChange={handleInputChange}
-                placeholder="Enter your full name"
-                required
+          {isTyping && (
+            <div style={{
+              display: 'flex',
+              justifyContent: 'flex-start',
+              marginBottom: '16px'
+            }}>
+              <div style={{
+                padding: '12px 16px',
+                borderRadius: '18px 18px 18px 4px',
+                background: 'white',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+                display: 'flex',
+                gap: '4px',
+                alignItems: 'center'
+              }}>
+                <div className="typing-dot" style={{
+                  width: '8px',
+                  height: '8px',
+                  borderRadius: '50%',
+                  background: '#667eea',
+                  animation: 'bounce 1.4s infinite ease-in-out 0.2s'
+                }} />
+                <div className="typing-dot" style={{
+                  width: '8px',
+                  height: '8px',
+                  borderRadius: '50%',
+                  background: '#667eea',
+                  animation: 'bounce 1.4s infinite ease-in-out 0.4s'
+                }} />
+              </div>
+            </div>
+          )}
+          <div ref={messagesEndRef} />
+        </div>
+
+        <div className="chatbot-input-area">
+          <input
+            ref={chatInputRef}
+            type="text"
+            className="chatbot-input"
+            value={chatInput}
+            onChange={(e) => setChatInput(e.target.value)}
+            onKeyPress={handleKeyPress}
+            placeholder="Type your message..."
+          />
+          <button
+            onClick={() => handleSendMessage()}
+            disabled={!chatInput.trim()}
+            className="chatbot-send"
+          >
+            ➤
+          </button>
+        </div>
+      </div>
+    )}
+
+    <style>{`
+      @keyframes bounce {
+        0%, 60%, 100% {
+          transform: translateY(0);
+        }
+        30% {
+          transform: translateY(-8px);
+        }
+      }
+    `}</style>
+  </div>
+);
+
+const DefaultHome = ({ scrollToSection, navigate, ...chatProps }) => (
+  <div className="default-home-container">
+    <nav className="top-navbar">
+      <div className="top-navbar-container">
+        <div className="navbar-logo">
+          <h1>Campus Aggregator</h1>
+        </div>
+        <ul className="navbar-menu">
+          <li><a onClick={() => scrollToSection('hero')}>Home</a></li>
+          <li><a onClick={() => scrollToSection('how-it-works')}>How It Works</a></li>
+          <li><a onClick={() => scrollToSection('about-us')}>About Us</a></li>
+          <li><a onClick={() => scrollToSection('contact-us')}>Contact Us</a></li>
+        </ul>
+        <div className="navbar-auth-buttons">
+          <button className="navbar-login-btn" onClick={() => navigate("/login")}>Login</button>
+          <button className="navbar-signup-btn" onClick={() => navigate("/signup")}>Sign Up</button>
+        </div>
+      </div>
+    </nav>
+
+    <section id="hero" className="hero">
+      <div className="hero-text">
+        <h1 className="hero-title">Welcome to <span>Campus Aggregator</span></h1>
+        <p className="hero-subtitle">
+          Your one-stop platform to <strong>share</strong> and <strong>borrow</strong> 
+          essential campus items — from books to calculators!
+        </p>
+      </div>
+    </section>
+
+    <section className="image-collage-section">
+      <div className="collage-container">
+        <div className="collage-image">
+          <img src="/collage-image-1.jpg" alt="Campus Life 1" />
+          <div className="image-overlay"></div>
+        </div>
+        <div className="collage-image">
+          <img src="/collage-image-2.jpg" alt="Campus Life 2" />
+          <div className="image-overlay"></div>
+        </div>
+        <div className="collage-image">
+          <img src="/collage-image-3.jpg" alt="Campus Life 3" />
+          <div className="image-overlay"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works" className="how-it-works">
+      <h2>How It Works</h2>
+      <div className="steps-container">
+        <div className="step">
+          <div className="step-number">1</div>
+          <h3>List or Browse</h3>
+          <p>Add items you want to rent/sell or search for what you need from peers.</p>
+        </div>
+        <div className="step">
+          <div className="step-number">2</div>
+          <h3>Connect</h3>
+          <p>Contact sellers directly, arrange pickup, and complete the transaction.</p>
+        </div>
+        <div className="step">
+          <div className="step-number">3</div>
+          <h3>Share Knowledge</h3>
+          <p>Upload study materials and notes to help fellow students succeed.</p>
+        </div>
+      </div>
+    </section>
+
+    <section className="features">
+      <h2>Why Choose Campus Aggregator?</h2>
+      <div className="feature-grid">
+        <div className="feature-card">
+          <h3>📚 Rent Books & Items</h3>
+          <p>Access textbooks, lab equipment, calculators, and study materials from seniors at affordable prices.</p>
+        </div>
+        <div className="feature-card">
+          <h3>🤝 Help Your Community</h3>
+          <p>List items you no longer need and earn extra income while helping juniors.</p>
+        </div>
+        <div className="feature-card">
+          <h3>🧠 Knowledge Sharing</h3>
+          <p>Upload and download study notes, past papers, and learning resources.</p>
+        </div>
+        <div className="feature-card">
+          <h3>💬 Direct Communication</h3>
+          <p>Chat directly with sellers and buyers. No middleman, no hassle.</p>
+        </div>
+        <div className="feature-card">
+          <h3>🔒 Safe & Secure</h3>
+          <p>Verified college students only. Your campus community ensures trusted transactions.</p>
+        </div>
+        <div className="feature-card">
+          <h3>♻️ Sustainable Living</h3>
+          <p>Reduce waste by reusing textbooks and items. Contribute to a greener campus.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="about-us" className="about-us-section">
+      <h2>About Us</h2>
+      <p>Campus Aggregator is a student-driven platform designed to make campus life easier and more sustainable.</p>
+      <div className="about-cta">
+        <h3>Ready to join the movement? It's time to share, discover, and connect.</h3>
+        <div className="about-buttons">
+          <button className="cta-btn primary" onClick={() => navigate("/signup")}>
+            🚀 Get Started
+          </button>
+          <button className="cta-btn secondary" onClick={() => scrollToSection('how-it-works')}>
+            📖 Learn How It Works
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact-us" className="contact-us-section">
+      <h2>Contact Us</h2>
+      <p className="contact-intro">Have questions or need assistance? We're here to help!</p>
+      <div className="contact-details-vertical">
+        <div className="contact-item-vertical">
+          <div className="contact-icon">📍</div>
+          <h3>Address</h3>
+          <p>National Engineering College</p>
+          <p>Kovilpatti, Tamil Nadu</p>
+        </div>
+        <div className="contact-item-vertical">
+          <div className="contact-icon">📞</div>
+          <h3>Phone</h3>
+          <p><a href="tel:+919486742400">+91 94867 42400</a></p>
+          <p><a href="tel:+919025425900">+91 90254 25900</a></p>
+        </div>
+        <div className="contact-item-vertical">
+          <div className="contact-icon">📧</div>
+          <h3>Email</h3>
+          <p><a href="mailto:campusaggregator.app@gmail.com">campusaggregator.app@gmail.com</a></p>
+        </div>
+      </div>
+    </section>
+
+    <Chatbot {...chatProps} />
+  </div>
+);
+
+const NotificationsView = ({ 
+  setView, unreadCount, markAllAsRead, notifications, 
+  markNotificationAsRead, ...chatProps 
+}) => (
+  <div className="notifications-container">
+    <div className="notifications-header">
+      <h2>🔔 Notifications</h2>
+      <div className="notifications-header-actions">
+        <button className="back-btn" onClick={() => setView("home")}>
+          ⬅ Back to Home
+        </button>
+        {unreadCount > 0 && (
+          <button className="mark-all-read-btn" onClick={markAllAsRead}>
+            ✓ Mark All as Read
+          </button>
+        )}
+      </div>
+    </div>
+
+    <div className="notifications-list">
+      {notifications.length === 0 ? (
+        <div className="no-notifications">
+          <p>📭 No notifications yet</p>
+          <p className="subtitle">You'll be notified when there's activity on your items</p>
+        </div>
+      ) : (
+        notifications.map((notification) => (
+          <div
+            key={notification._id}
+            className={`notification-item ${!notification.isRead ? 'unread' : ''}`}
+            onClick={() => {
+              if (!notification.isRead) {
+                markNotificationAsRead(notification._id);
+              }
+            }}
+          >
+            <div className="notification-icon">
+              {notification.type === 'request' && '📩'}
+              {notification.type === 'message' && '💬'}
+              {notification.type === 'item' && '📦'}
+              {notification.type === 'system' && '🔔'}
+            </div>
+            <div className="notification-content">
+              <p className="notification-message">{notification.message}</p>
+              <span className="notification-time">
+                {new Date(notification.createdAt).toLocaleString()}
+              </span>
+            </div>
+            {!notification.isRead && <div className="unread-indicator"></div>}
+          </div>
+        ))
+      )}
+    </div>
+
+    <Chatbot {...chatProps} />
+  </div>
+);
+
+const ProfileView = ({ 
+  photoPreview, getPhotoUrl, setView, setIsEditing, 
+  setMessage, isEditing, message, handleProfileUpdate, 
+  handlePhotoChange, photoFile, formData, handleInputChange, 
+  user, updateLoading, handleCancelEdit, ...chatProps 
+}) => {
+  const displayPhotoUrl = photoPreview || getPhotoUrl();
+
+  return (
+    <div className="profile-container">
+      <div className="profile-header">
+        <h2>👤 My Profile</h2>
+        <div className="profile-header-actions">
+          <button className="back-btn" onClick={() => {
+            setView("home");
+            setIsEditing(false);
+            setMessage({ text: "", type: "" });
+          }}>
+            ⬅ Back to Home
+          </button>
+          {!isEditing && (
+            <button className="edit-profile-btn" onClick={() => setIsEditing(true)}>
+              ✏️ Edit Profile
+            </button>
+          )}
+        </div>
+      </div>
+
+      {message.text && (
+        <div className={`profile-message ${message.type}`}>
+          {message.text}
+        </div>
+      )}
+
+      {isEditing ? (
+        <form onSubmit={handleProfileUpdate} className="profile-edit-form">
+          <div className="profile-photo-section">
+            <label htmlFor="photo-upload" className="photo-upload-label">
+              <img
+                src={displayPhotoUrl}
+                alt="Profile"
+                className="profile-photo"
+                onError={(e) => (e.target.src = "/default-avatar.png")}
               />
-            </div>
+              <div className="photo-overlay">
+                📷 Change Photo
+              </div>
+            </label>
+            <input
+              type="file"
+              id="photo-upload"
+              accept="image/*"
+              onChange={handlePhotoChange}
+              style={{ display: 'none' }}
+            />
+            {photoFile && (
+              <p className="photo-filename">Selected: {photoFile.name}</p>
+            )}
+          </div>
 
-            <div className="profile-form-group">
-              <label>Email:</label>
-              <input
-                type="email"
-                value={user?.email || ""}
-                disabled
-                className="disabled-input"
-                title="Email cannot be changed"
-              />
-              <small className="field-hint">Email cannot be changed</small>
-            </div>
+          <div className="profile-form-group">
+            <label>Name:</label>
+            <input
+              type="text"
+              name="name"
+              value={formData.name}
+              onChange={handleInputChange}
+              placeholder="Enter your full name"
+              required
+            />
+          </div>
 
-            <div className="profile-form-group">
-              <label>Contact:</label>
-              <input
-                type="text"
-                name="contact"
-                value={formData.contact}
-                onChange={handleInputChange}
-                placeholder="Enter your phone number"
-                required
-              />
-            </div>
+          <div className="profile-form-group">
+            <label>Email:</label>
+            <input
+              type="email"
+              value={user?.email || ""}
+              disabled
+              className="disabled-input"
+              title="Email cannot be changed"
+            />
+            <small className="field-hint">Email cannot be changed</small>
+          </div>
 
-            <div className="profile-form-group">
-              <label>Department:</label>
-              <input
-                type="text"
-                name="department"
-                value={formData.department}
-                onChange={handleInputChange}
-                placeholder="e.g., Computer Science"
-                required
-              />
-            </div>
+          <div className="profile-form-group">
+            <label>Contact:</label>
+            <input
+              type="text"
+              name="contact"
+              value={formData.contact}
+              onChange={handleInputChange}
+              placeholder="Enter your phone number"
+              required
+            />
+          </div>
 
-            <div className="profile-form-group">
-              <label>Year:</label>
-              <input
-                type="text"
-                name="year"
-                value={formData.year}
-                onChange={handleInputChange}
-                placeholder="e.g., 3"
-                required
-              />
-            </div>
+          <div className="profile-form-group">
+            <label>Department:</label>
+            <input
+              type="text"
+              name="department"
+              value={formData.department}
+              onChange={handleInputChange}
+              placeholder="e.g., Computer Science"
+              required
+            />
+          </div>
 
-            <div className="profile-form-actions">
-              <button type="submit" className="save-profile-btn" disabled={updateLoading}>
-                {updateLoading ? "Updating..." : "💾 Update Profile"}
-              </button>
-              <button type="button" className="cancel-profile-btn" onClick={handleCancelEdit}>
-                ❌ Cancel
-              </button>
-            </div>
-          </form>
-        ) : (
-          <div className="profile-card">
+          <div className="profile-form-group">
+            <label>Year:</label>
+            <input
+              type="text"
+              name="year"
+              value={formData.year}
+              onChange={handleInputChange}
+              placeholder="e.g., 3"
+              required
+            />
+          </div>
+
+          <div className="profile-form-actions">
+            <button type="submit" className="save-profile-btn" disabled={updateLoading}>
+              {updateLoading ? "Updating..." : "💾 Update Profile"}
+            </button>
+            <button type="button" className="cancel-profile-btn" onClick={handleCancelEdit}>
+              ❌ Cancel
+            </button>
+          </div>
+        </form>
+      ) : (
+        <div className="profile-card">
+          <img
+            src={getPhotoUrl()}
+            alt="Profile"
+            className="profile-photo"
+            onError={(e) => (e.target.src = "/default-avatar.png")}
+          />
+          <div className="profile-details">
+            <p><strong>Name:</strong> {user?.name || "Not set"}</p>
+            <p><strong>Email:</strong> {user?.email || "N/A"}</p>
+            <p><strong>Contact:</strong> {user?.contact || "Not set"}</p>
+            <p><strong>Department:</strong> {user?.department || "Not set"}</p>
+            <p><strong>Year:</strong> {user?.year || "Not set"}</p>
+            <p><strong>Username:</strong> {user?.username || "N/A"}</p>
+          </div>
+        </div>
+      )}
+
+      <Chatbot {...chatProps} />
+    </div>
+  );
+};
+
+const PersonalizedHome = ({ 
+  sidebarOpen, setSidebarOpen, setView, unreadCount, 
+  getPhotoUrl, user, handleLogout, navigate, searchTerm, 
+  handleSearch, setSearchTerm, items, setFilteredItems, 
+  productsLoading, filteredItems, getSellerPhotoUrl, API_BASE, 
+  handleAddToCart, handlePayNow, ...chatProps 
+}) => (
+  <div className="modern-feed-wrapper">
+    {/* Modern Glassmorphic Navbar */}
+    <nav className="modern-nav glass">
+      <div className="modern-nav-content">
+        <div className="nav-left-section">
+          <button className="modern-sidebar-toggle" onClick={() => setSidebarOpen(!sidebarOpen)}>
+            <span className="hamburger-line"></span>
+            <span className="hamburger-line"></span>
+            <span className="hamburger-line"></span>
+          </button>
+          <h1 className="modern-logo grad-text">
+            <span className="logo-icon">🎓</span>
+            Campus Aggregator
+          </h1>
+        </div>
+        
+        <div className="nav-right-section">
+          <button 
+            className="modern-notification-btn"
+            onClick={() => setView("notifications")}
+            title="Notifications"
+          >
+            <span className="notification-icon">🔔</span>
+            {unreadCount > 0 && (
+              <span className="notification-badge">{unreadCount > 99 ? '99+' : unreadCount}</span>
+            )}
+          </button>
+          
+          <div className="modern-profile-section" onClick={() => setView("profile")}>
             <img
               src={getPhotoUrl()}
               alt="Profile"
-              className="profile-photo"
+              className="modern-profile-avatar"
               onError={(e) => (e.target.src = "/default-avatar.png")}
             />
-            <div className="profile-details">
-              <p><strong>Name:</strong> {user?.name || "Not set"}</p>
-              <p><strong>Email:</strong> {user?.email || "N/A"}</p>
-              <p><strong>Contact:</strong> {user?.contact || "Not set"}</p>
-              <p><strong>Department:</strong> {user?.department || "Not set"}</p>
-              <p><strong>Year:</strong> {user?.year || "Not set"}</p>
-              <p><strong>Username:</strong> {user?.username || "N/A"}</p>
+            <div className="profile-info-container">
+              <span className="profile-name">{user?.name || 'User'}</span>
+              <span className="profile-role">{user?.department ? `${user.department} • Year ${user.year}` : 'Student'}</span>
             </div>
-          </div>
-        )}
-
-        <Chatbot />
-      </div>
-    );
-  };
-
-  // ==================== MODERN PERSONALIZED HOME ====================
-  const PersonalizedHome = () => (
-    <div className="modern-feed-wrapper">
-      {/* Modern Glassmorphic Navbar */}
-      <nav className="modern-nav glass">
-        <div className="modern-nav-content">
-          <div className="nav-left-section">
-            <button className="modern-sidebar-toggle" onClick={() => setSidebarOpen(!sidebarOpen)}>
-              <span className="hamburger-line"></span>
-              <span className="hamburger-line"></span>
-              <span className="hamburger-line"></span>
-            </button>
-            <h1 className="modern-logo grad-text">
-              <span className="logo-icon">🎓</span>
-              Campus Aggregator
-            </h1>
           </div>
           
-          <div className="nav-right-section">
-            <button 
-              className="modern-notification-btn"
-              onClick={() => setView("notifications")}
-              title="Notifications"
-            >
-              <span className="notification-icon">🔔</span>
-              {unreadCount > 0 && (
-                <span className="notification-badge">{unreadCount > 99 ? '99+' : unreadCount}</span>
-              )}
-            </button>
-            
-            <div className="modern-profile-section" onClick={() => setView("profile")}>
-              <img
-                src={getPhotoUrl()}
-                alt="Profile"
-                className="modern-profile-avatar"
-                onError={(e) => (e.target.src = "/default-avatar.png")}
-              />
-              <div className="profile-info-container">
-                <span className="profile-name">{user?.name || 'User'}</span>
-                <span className="profile-role">{user?.department ? `${user.department} • Year ${user.year}` : 'Student'}</span>
-              </div>
-            </div>
-            
-            <button onClick={handleLogout} className="modern-logout-btn">
-              <span className="logout-icon">🚪</span>
-              <span>Logout</span>
-            </button>
-          </div>
+          <button onClick={handleLogout} className="modern-logout-btn">
+            <span className="logout-icon">🚪</span>
+            <span>Logout</span>
+          </button>
         </div>
-      </nav>
+      </div>
+    </nav>
 
-      <div className="modern-main-layout">
-        {/* Modern Sidebar */}
-        <aside className={`modern-sidebar glass ${sidebarOpen ? 'sidebar-open' : 'sidebar-closed'}`}>
-          <div className="sidebar-content">
-            <div className="sidebar-user-card">
-              <img
-                src={getPhotoUrl()}
-                alt="User"
-                className="sidebar-user-avatar"
-                onError={(e) => (e.target.src = "/default-avatar.png")}
-              />
-              <div className="sidebar-user-info">
-                <h3>{user?.name || 'User'}</h3>
-                <p>{user?.department || 'Student'}</p>
-              </div>
+    <div className="modern-main-layout">
+      {/* Modern Sidebar */}
+      <aside className={`modern-sidebar glass ${sidebarOpen ? 'sidebar-open' : 'sidebar-closed'}`}>
+        <div className="sidebar-content">
+          <div className="sidebar-user-card">
+            <img
+              src={getPhotoUrl()}
+              alt="User"
+              className="sidebar-user-avatar"
+              onError={(e) => (e.target.src = "/default-avatar.png")}
+            />
+            <div className="sidebar-user-info">
+              <h3>{user?.name || 'User'}</h3>
+              <p>{user?.department || 'Student'}</p>
             </div>
-
-            <nav className="sidebar-nav">
-              <button className="sidebar-nav-item" onClick={() => navigate("/add-item")}>
-                <span className="nav-item-icon">➕</span>
-                <span className="nav-item-text">Add Item</span>
-              </button>
-              <button className="sidebar-nav-item" onClick={() => navigate("/cart")}>
-                <span className="nav-item-icon">🛒</span>
-                <span className="nav-item-text">My Cart</span>
-              </button>
-              <button className="sidebar-nav-item" onClick={() => navigate("/my-items")}>
-                <span className="nav-item-icon">📦</span>
-                <span className="nav-item-text">My Items</span>
-              </button>
-              <button className="sidebar-nav-item" onClick={() => navigate("/contact")}>
-                <span className="nav-item-icon">📞</span>
-                <span className="nav-item-text">Contact Seller</span>
-              </button>
-              <button className="sidebar-nav-item" onClick={() => navigate("/requests")}>
-                <span className="nav-item-icon">📩</span>
-                <span className="nav-item-text">Buyer Requests</span>
-              </button>
-              <button className="sidebar-nav-item" onClick={() => navigate("/knowledge-share")}>
-                <span className="nav-item-icon">🧠</span>
-                <span className="nav-item-text">Knowledge Share</span>
-              </button>
-              <button className="sidebar-nav-item" onClick={() => navigate("/knowledge-list")}>
-                <span className="nav-item-icon">📚</span>
-                <span className="nav-item-text">Explore Notes</span>
-              </button>
-              <button className="sidebar-nav-item" onClick={() => setView("profile")}>
-                <span className="nav-item-icon">👤</span>
-                <span className="nav-item-text">My Profile</span>
-              </button>
-            </nav>
           </div>
-        </aside>
 
-        {/* Main Feed Content */}
-        <main className="modern-feed-main">
-          <div className="feed-wrapper-container">
-            {/* Modern Search Bar */}
-            <div className="modern-search-section">
-              <div className="search-input-wrapper">
-                <span className="search-icon">🔍</span>
-                <input
-                  type="text"
-                  placeholder="Search for items, categories..."
-                  value={searchTerm}
-                  onChange={handleSearch}
-                  className="modern-search-input"
-                />
-                {searchTerm && (
-                  <button className="search-clear" onClick={() => {
-                    setSearchTerm("");
-                    setFilteredItems(items);
-                  }}>
-                    ×
-                  </button>
-                )}
-              </div>
-            </div>
+          <nav className="sidebar-nav">
+            <button className="sidebar-nav-item" onClick={() => navigate("/add-item")}>
+              <span className="nav-item-icon">➕</span>
+              <span className="nav-item-text">Add Item</span>
+            </button>
+            <button className="sidebar-nav-item" onClick={() => navigate("/cart")}>
+              <span className="nav-item-icon">🛒</span>
+              <span className="nav-item-text">My Cart</span>
+            </button>
+            <button className="sidebar-nav-item" onClick={() => navigate("/my-items")}>
+              <span className="nav-item-icon">📦</span>
+              <span className="nav-item-text">My Items</span>
+            </button>
+            <button className="sidebar-nav-item" onClick={() => navigate("/contact")}>
+              <span className="nav-item-icon">📞</span>
+              <span className="nav-item-text">Contact Seller</span>
+            </button>
+            <button className="sidebar-nav-item" onClick={() => navigate("/requests")}>
+              <span className="nav-item-icon">📩</span>
+              <span className="nav-item-text">Buyer Requests</span>
+            </button>
+            <button className="sidebar-nav-item" onClick={() => navigate("/knowledge-share")}>
+              <span className="nav-item-icon">🧠</span>
+              <span className="nav-item-text">Knowledge Share</span>
+            </button>
+            <button className="sidebar-nav-item" onClick={() => navigate("/knowledge-list")}>
+              <span className="nav-item-icon">📚</span>
+              <span className="nav-item-text">Explore Notes</span>
+            </button>
+            <button className="sidebar-nav-item" onClick={() => setView("profile")}>
+              <span className="nav-item-icon">👤</span>
+              <span className="nav-item-text">My Profile</span>
+            </button>
+          </nav>
+        </div>
+      </aside>
 
-            {/* Feed Grid */}
-            {productsLoading ? (
-              <div className="modern-loading-state">
-                <div className="skeleton-grid">
-                  {[1, 2, 3, 4, 5, 6].map((i) => (
-                    <div key={i} className="skeleton-card">
-                      <div className="skeleton-image"></div>
-                      <div className="skeleton-content">
-                        <div className="skeleton-line skeleton-title"></div>
-                        <div className="skeleton-line skeleton-text"></div>
-                        <div className="skeleton-line skeleton-text-short"></div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ) : filteredItems.length === 0 ? (
-              <div className="modern-empty-state">
-                <div className="empty-state-icon">📦</div>
-                <h2>No Items Found</h2>
-                <p>Be the first to add items to the feed!</p>
-                <button className="empty-state-btn" onClick={() => navigate("/add-item")}>
-                  ➕ Add Your First Item
+      {/* Main Feed Content */}
+      <main className="modern-feed-main">
+        <div className="feed-wrapper-container">
+          {/* Modern Search Bar */}
+          <div className="modern-search-section">
+            <div className="search-input-wrapper">
+              <span className="search-icon">🔍</span>
+              <input
+                type="text"
+                placeholder="Search for items, categories..."
+                value={searchTerm}
+                onChange={handleSearch}
+                className="modern-search-input"
+              />
+              {searchTerm && (
+                <button className="search-clear" onClick={() => {
+                  setSearchTerm("");
+                  setFilteredItems(items);
+                }}>
+                  ×
                 </button>
-              </div>
-            ) : (
-              <div className="modern-feed-grid">
-                {filteredItems.map((item, index) => (
-                  <div key={item._id} className="modern-product-card" style={{ animationDelay: `${index * 0.1}s` }}>
-                    {/* Card Header with Seller Info */}
-                    <div className="card-header-section">
-                      <div className="seller-info-compact">
-                        <img
-                          src={getSellerPhotoUrl(item.seller)}
-                          alt={item.seller?.name || 'Seller'}
-                          className="seller-avatar-small"
-                          onError={(e) => (e.target.src = "/default-avatar.png")}
-                        />
-                        <div className="seller-details-compact">
-                          <h4>{item.seller?.name || 'Unknown'}</h4>
-                          <p>{item.seller?.department || 'Student'}</p>
-                        </div>
-                      </div>
-                      <button className="card-menu-btn">⋯</button>
-                    </div>
+              )}
+            </div>
+          </div>
 
-                    {/* Product Image */}
-                    <div className="card-image-container">
-                      {item.photos && item.photos.length > 0 ? (
-                        <img
-                          src={`${API_BASE}/uploads/${item.photos[0]}`}
-                          alt={item.name}
-                          className="card-product-image"
-                          onError={(e) => (e.target.src = "/placeholder-item.png")}
-                        />
-                      ) : (
-                        <div className="card-image-placeholder">
-                          <span className="placeholder-emoji">📦</span>
-                        </div>
-                      )}
-                      
-                      {/* Stock Badge */}
-                      <div className={`stock-badge ${!item.available || item.quantity === 0 ? 'out-of-stock' : 'in-stock'}`}>
-                        {!item.available || item.quantity === 0 ? '❌ Out of Stock' : `✓ ${item.quantity} Available`}
-                      </div>
-                    </div>
-
-                    {/* Card Content */}
-                    <div className="card-content-section">
-                      <div className="card-price-row">
-                        <span className="card-price">₹{item.price}</span>
-                        <div className="card-stats">
-                          <span className="stat-item">👁️ 0</span>
-                          <span className="stat-item">❤️ 0</span>
-                        </div>
-                      </div>
-
-                      <h3 className="card-product-title">{item.name}</h3>
-
-                      <div className="card-meta-info">
-                        <span className="meta-tag">
-                          📅 {item.yearsUsed} {item.yearsUsed === 1 ? 'year' : 'years'}
-                        </span>
-                        <span className="meta-tag">
-                          {item.deliveryOption === 'seller_delivery' ? '🚚 Delivery' : '🏃 Pickup'}
-                        </span>
-                      </div>
-
-                      <p className="card-posted-time">
-                        Posted {new Date(item.createdAt || Date.now()).toLocaleDateString()}
-                      </p>
-                    </div>
-
-                    {/* Card Actions */}
-                    <div className="card-actions-section">
-                      <button
-                        className={`card-action-btn cart-btn ${!item.available || item.quantity === 0 ? 'btn-disabled' : ''}`}
-                        onClick={() => handleAddToCart(item._id)}
-                        disabled={!item.available || item.quantity === 0}
-                      >
-                        <span className="btn-icon">🛒</span>
-                        <span className="btn-text">Add to Cart</span>
-                      </button>
-                      <button
-                        className={`card-action-btn pay-btn ${!item.available || item.quantity === 0 ? 'btn-disabled' : ''}`}
-                        onClick={() => handlePayNow(item)}
-                        disabled={!item.available || item.quantity === 0}
-                      >
-                        <span className="btn-icon">💳</span>
-                        <span className="btn-text">Pay Now</span>
-                      </button>
+          {/* Feed Grid */}
+          {productsLoading ? (
+            <div className="modern-loading-state">
+              <div className="skeleton-grid">
+                {[1, 2, 3, 4, 5, 6].map((i) => (
+                  <div key={i} className="skeleton-card">
+                    <div className="skeleton-image"></div>
+                    <div className="skeleton-content">
+                      <div className="skeleton-line skeleton-title"></div>
+                      <div className="skeleton-line skeleton-text"></div>
+                      <div className="skeleton-line skeleton-text-short"></div>
                     </div>
                   </div>
                 ))}
               </div>
-            )}
-          </div>
-        </main>
-      </div>
+            </div>
+          ) : filteredItems.length === 0 ? (
+            <div className="modern-empty-state">
+              <div className="empty-state-icon">📦</div>
+              <h2>No Items Found</h2>
+              <p>Be the first to add items to the feed!</p>
+              <button className="empty-state-btn" onClick={() => navigate("/add-item")}>
+                ➕ Add Your First Item
+              </button>
+            </div>
+          ) : (
+            <div className="modern-feed-grid">
+              {filteredItems.map((item, index) => (
+                <div key={item._id} className="modern-product-card" style={{ animationDelay: `${index * 0.1}s` }}>
+                  {/* Card Header with Seller Info */}
+                  <div className="card-header-section">
+                    <div className="seller-info-compact">
+                      <img
+                        src={getSellerPhotoUrl(item.seller)}
+                        alt={item.seller?.name || 'Seller'}
+                        className="seller-avatar-small"
+                        onError={(e) => (e.target.src = "/default-avatar.png")}
+                      />
+                      <div className="seller-details-compact">
+                        <h4>{item.seller?.name || 'Unknown'}</h4>
+                        <p>{item.seller?.department || 'Student'}</p>
+                      </div>
+                    </div>
+                    <button className="card-menu-btn">⋯</button>
+                  </div>
 
-      <Chatbot />
+                  {/* Product Image */}
+                  <div className="card-image-container">
+                    {item.photos && item.photos.length > 0 ? (
+                      <img
+                        src={`${API_BASE}/uploads/${item.photos[0]}`}
+                        alt={item.name}
+                        className="card-product-image"
+                        onError={(e) => (e.target.src = "/placeholder-item.png")}
+                      />
+                    ) : (
+                      <div className="card-image-placeholder">
+                        <span className="placeholder-emoji">📦</span>
+                      </div>
+                    )}
+                    
+                    {/* Stock Badge */}
+                    <div className={`stock-badge ${!item.available || item.quantity === 0 ? 'out-of-stock' : 'in-stock'}`}>
+                      {!item.available || item.quantity === 0 ? '❌ Out of Stock' : `✓ ${item.quantity} Available`}
+                    </div>
+                  </div>
+
+                  {/* Card Content */}
+                  <div className="card-content-section">
+                    <div className="card-price-row">
+                      <span className="card-price">₹{item.price}</span>
+                      <div className="card-stats">
+                        <span className="stat-item">👁️ 0</span>
+                        <span className="stat-item">❤️ 0</span>
+                      </div>
+                    </div>
+
+                    <h3 className="card-product-title">{item.name}</h3>
+
+                    <div className="card-meta-info">
+                      <span className="meta-tag">
+                        📅 {item.yearsUsed} {item.yearsUsed === 1 ? 'year' : 'years'}
+                      </span>
+                      <span className="meta-tag">
+                        {item.deliveryOption === 'seller_delivery' ? '🚚 Delivery' : '🏃 Pickup'}
+                      </span>
+                    </div>
+
+                    <p className="card-posted-time">
+                      Posted {new Date(item.createdAt || Date.now()).toLocaleDateString()}
+                    </p>
+                  </div>
+
+                  {/* Card Actions */}
+                  <div className="card-actions-section">
+                    <button
+                      className={`card-action-btn cart-btn ${!item.available || item.quantity === 0 ? 'btn-disabled' : ''}`}
+                      onClick={() => handleAddToCart(item._id)}
+                      disabled={!item.available || item.quantity === 0}
+                    >
+                      <span className="btn-icon">🛒</span>
+                      <span className="btn-text">Add to Cart</span>
+                    </button>
+                    <button
+                      className={`card-action-btn pay-btn ${!item.available || item.quantity === 0 ? 'btn-disabled' : ''}`}
+                      onClick={() => handlePayNow(item)}
+                      disabled={!item.available || item.quantity === 0}
+                    >
+                      <span className="btn-icon">💳</span>
+                      <span className="btn-text">Pay Now</span>
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </main>
     </div>
-  );
 
-  // -------------------- Render --------------------
-  if (loading) return <div className="loading-container">Loading...</div>;
-  if (!user) return <DefaultHome />;
-  if (view === "home") return <PersonalizedHome />;
-  if (view === "profile") return <ProfileView />;
-  if (view === "notifications") return <NotificationsView />;
-  return <DefaultHome />;
-}
+    <Chatbot {...chatProps} />
+  </div>
+);
 
 export default Home;
